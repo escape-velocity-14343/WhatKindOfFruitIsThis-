@@ -41,8 +41,12 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
                     0, true
             )
     );
+
+    // right goal up is true
     public boolean redHiveState = true;
-    public boolean blueHiveState = false;
+    public boolean blueHiveState = true;
+
+    private int counter = 0;
 
     public ArrayList<Pose2d> poses = new ArrayList<>();
 
@@ -60,58 +64,66 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
         ArrayList<AprilTagDetection> detections = aprilTagProcessor.getDetections();
         Fate.log(getFateLogName() + "/Detections", detections == null ? 0 : detections.size());
 
+        telemetry.addData("num detections", detections == null ? 0 : detections.size());
+        //telemetry.addData("counter", counter);
+        //counter++;
+
+        String redAudience = "NA";
+        String redScoring = "NA";
+        String blueAudience = "NA";
+        String blueScoring = "NA";
+
+        double closestRange = 100.0;
+        int closestRangeIndex = 0;
+
         int numDetections = detections.size();
         for (int i = 0; i < numDetections; i++) {
             AprilTagDetection detection = detections.get(i);
 
+            //telemetry.addData("is it a cluster?", detection instanceof AprilTagClusterDetection);
+
+            double range = detection.ftcPose.range;
+            if (closestRange > range) {
+                closestRange = range;
+                closestRangeIndex = i;
+            }
+        }
+
+        if (numDetections != 0) {
+            AprilTagDetection detection = detections.get(closestRangeIndex);
             // Tip detection
             if (detection instanceof AprilTagClusterDetection) {
                 AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
                 String name = cluster.metadata.name.toUpperCase();
                 double pitch = detection.ftcPose.pitch;
 
-                if (name.toUpperCase().equals("RED AUDIENCE")) {
-                    redHiveState = true;
-                }
-                else if (name.toUpperCase().equals("RED SCORING")) {
-                    redHiveState = false;
-                }
-
-                if (name.toUpperCase().equals("BLUE AUDIENCE")) {
-                    blueHiveState = false;
-                }
-                else if (name.toUpperCase().equals("BLUE SCORING")) {
-                    blueHiveState = true;
-                }
-
-                /*
                 if (name.equals("RED AUDIENCE")) {
+                    redAudience = "" + pitch;
+                    if (pitch < 0.0) {
+                        redHiveState = true;
+                    } else redHiveState = false;
+                } else if (name.equals("RED SCORING")) {
+                    redScoring = "" + pitch;
                     if (pitch > 0.0) {
                         redHiveState = false;
-                    }
-                    else redHiveState = true;
-                }
-                else if (name.equals("RED SCORING")) {
-                    if (pitch > 0.0) {
-                        redHiveState = true;
-                    }
-                    else redHiveState = false;
-                }
-                else if (name.equals("BLUE AUDIENCE")) {
+                    } else redHiveState = true;
+                } else if (name.equals("BLUE AUDIENCE")) {
+                    blueAudience = "" + pitch;
                     if (pitch > 0.0) {
                         blueHiveState = false;
-                    }
-                    else blueHiveState = true;
-                }
-                else if (name.equals("BLUE SCORING")) {
-                    if (pitch > 0.0) {
+                    } else blueHiveState = true;
+                } else if (name.equals("BLUE SCORING")) {
+                    blueScoring = "" + pitch;
+                    if (pitch < 0.0) {
                         blueHiveState = true;
-                    }
-                    else blueHiveState = false;
+                    } else blueHiveState = false;
                 }
-                */
             }
         }
+        telemetry.addData("redAudience_", redAudience);
+        telemetry.addData("redScoring__", redScoring);
+        telemetry.addData("blueAudience", blueAudience);
+        telemetry.addData("blueScoring_", blueScoring);
     }
 
     public static Pose2d convertApriltagPoseToPose2d(AprilTagDetection detection) {

@@ -26,6 +26,7 @@ import android.util.Size;
 //import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
 //import org.firstinspires.ftc.teamcode.subsystems.vision.VisionSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.pinpoint.OctoquadSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.vision.VisionSubsystem;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import org.firstinspires.ftc.vision.opencv.ColorBlobLocatorProcessor;
@@ -87,7 +88,7 @@ public class CompetitionTeleOp extends LinearOpMode {
         PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
         RampSpoolSubsystem spool = new RampSpoolSubsystem(hardwareMap);
         ColorSensorSubsystem colorSensor = new ColorSensorSubsystem(hardwareMap);
-        //VisionSubsystem vision = new VisionSubsystem(hardwareMap, telemetry);
+        VisionSubsystem vision = new VisionSubsystem(hardwareMap, pinpoint, telemetry);
 
         MecanumDriveSubsystem drive = new MecanumDriveSubsystem(hardwareMap, () -> pinpoint.getHeading().getRadians());
         IMU.Parameters params = new IMU.Parameters(new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD, RevHubOrientationOnRobot.UsbFacingDirection.LEFT));
@@ -136,7 +137,6 @@ public class CompetitionTeleOp extends LinearOpMode {
             //    hood.max();
             //}
             //if(gamepad1.y){hood.min();}
-
 
             if (gamepad1.rightBumperWasReleased()){
                 if (isDown){
@@ -275,7 +275,14 @@ public class CompetitionTeleOp extends LinearOpMode {
             shooter.flywheel.periodic();
             shooter.rollers.periodic();
 
+            vision.aprilTag.periodic();
+
+            //telemetry.addData("redHiveState", vision.aprilTag.redHiveState);
+            //telemetry.addData("blueHiveState", vision.aprilTag.blueHiveState);
+
+            Pose2d ballPose = vision.intakeCam.getBallPose();
+            telemetry.addData("ball X", ballPose.getX());
+            telemetry.addData("ball Y", ballPose.getY());
         }
     }
-
 }

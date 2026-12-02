@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.config.Config;
 import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.subsystems.pinpoint.PinpointSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.vision.apriltag.ApriltagSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.vision.intake.IntakeCameraSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.vision.transfer.TransferCameraSubsystem;
@@ -25,14 +26,14 @@ public class VisionSubsystem extends SubsystemBase {
     public TransferCameraSubsystem transferCam;
     private final Telemetry telemetry;
 
-    public VisionSubsystem(HardwareMap hardwareMap, Telemetry telemetry) {
+    public VisionSubsystem(HardwareMap hardwareMap, PinpointSubsystem pinpoint, Telemetry telemetry) {
         //int[] viewIds = VisionPortal.makeMultiPortalView(1, VisionPortal.MultiPortalLayout.VERTICAL);
         int[] viewIds = new int[]{VisionPortal.DEFAULT_VIEW_CONTAINER_ID};
 
         this.telemetry = telemetry;
 
         aprilTag = new ApriltagSubsystem(hardwareMap, viewIds[0], telemetry);
-        //intakeCam = new IntakeCameraSubsystem(hardwareMap, viewIds[1], telemetry);
+        intakeCam = new IntakeCameraSubsystem(hardwareMap, viewIds[1], pinpoint, telemetry);
         //transferCam = new TransferCameraSubsystem(hardwareMap, viewIds[2], telemetry);
     }
 

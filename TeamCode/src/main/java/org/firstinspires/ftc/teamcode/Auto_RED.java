@@ -127,7 +127,6 @@ public class Auto_RED extends LinearOpMode {
                         new WaitCommand(3000),
                         new RollersOffCommand(shooter).alongWith(
                                 new TransferOffCommand(transfer, intake)),
-
                         new GoToPointWithDefaultCommand(new Pose2d(-18, 50, Rotation2d.fromDegrees(90)), toPoint),
                         new LowerRampCommand(spool),
                         new GoToPointWithDefaultCommand(new Pose2d(-18, 59, Rotation2d.fromDegrees(90)), toPoint),
