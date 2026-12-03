@@ -12,10 +12,10 @@ import java.util.function.BooleanSupplier;
 @Config
 public class FlywheelSubsystem extends FlywheelBaseSubsystem {
     public static FlywheelConfiguration config = new FlywheelConfiguration(
-            0.00975,
-            0.05,
-            0.001,
-            0.00003,
+            0.0137,
+            0.007,
+            0.007,
+            0,
             1.0 / 28.0,
             0.95,
             0.97,

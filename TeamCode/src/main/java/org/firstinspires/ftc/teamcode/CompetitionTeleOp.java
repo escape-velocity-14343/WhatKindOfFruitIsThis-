@@ -108,10 +108,10 @@ public class CompetitionTeleOp extends LinearOpMode {
         long initialTime = System.currentTimeMillis();
         while (opModeIsActive()) {
             Translation2d differenceBetweenPoses = PositionConstants.getGoalPose().getTranslation().minus(pinpoint.getPose().getTranslation());
-            double angleToGoal = (Math.toDegrees(Math.atan2(differenceBetweenPoses.getY(), differenceBetweenPoses.getX())));
-            boolean autoshootThing = Math.abs(pinpoint.getPose().getY()) > Math.abs(pinpoint.getPose().getX());
+            //double angleToGoal = (Math.toDegrees(Math.atan2(differenceBetweenPoses.getY(), differenceBetweenPoses.getX())));
+            boolean shootReady = Math.abs(pinpoint.getPose().getY()) > Math.abs(pinpoint.getPose().getX()) * 1.8 + 2;
             //pinpoint.getPose().getTranslation().getDistance()
-            telemetry.addData("angle", angleToGoal);
+            telemetry.addData("angle", shootReady);
             telemetry.addData("turret angle", shooter.state.turretAngle.into(Degrees));
             telemetry.addData("readyToShoot", readyToShoot);
 
@@ -184,20 +184,19 @@ public class CompetitionTeleOp extends LinearOpMode {
             }
 
             else if ((gamepad1.right_trigger > 0.5) ||
-                    (Math.abs(pinpoint.getPose().getY()) > Math.max(autoshootYThresholdMultiplier * Math.abs(pinpoint.getPose().getX()),
-                            PositionConstants.goalY + autoshootMinDistance)
+                    (shootReady
                     && readyToShoot
-                    && shooter.state.turretAngle.into(Degrees) < 170
-                    && shooter.state.turretAngle.into(Degrees) > -170)) {
+                    && shooter.state.turretAngle.into(Degrees) < 160
+                    && shooter.state.turretAngle.into(Degrees) > -160)) {
                 intake.setPower(intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1);
                 if (intakePhaseTimer.seconds() > intakePhaseSeconds + intakePhasePeriodSeconds) {
                     intakePhaseTimer.reset();
                 }
                 //shooter.rollers.setTargetVelocity(RotationsPerMinute.of(CounterrollerSubsystem.pollenRPM));
-                shooter.isUsingRollers = true;
+                //shooter.isUsingRollers = true;
                 shooter.update(pinpoint.getPose(), pinpoint.getVelocityBetter());
-                if (Math.abs(shooter.flywheel.getCurrentVelocity().into(RotationsPerMinute) - shooter.flywheel.getCurrentTargetVelocity().into(RotationsPerMinute)) < 280
-                && shooter.rollerPotentialVelocity.into(RotationsPerMinute) + 100 > shooter.rollers.getCurrentVelocity().into(RotationsPerMinute) && shooter.rollerPotentialVelocity.into(RotationsPerMinute) - 100 < shooter.rollers.getCurrentVelocity().into(RotationsPerMinute)){
+                if (Math.abs(shooter.flywheel.getCurrentVelocity().into(RotationsPerMinute) - shooter.flywheel.getCurrentTargetVelocity().into(RotationsPerMinute)) < 280){
+                //&& shooter.rollerPotentialVelocity.into(RotationsPerMinute) + 100 > shooter.rollers.getCurrentVelocity().into(RotationsPerMinute) && shooter.rollerPotentialVelocity.into(RotationsPerMinute) - 100 < shooter.rollers.getCurrentVelocity().into(RotationsPerMinute)){
                     transfer.transfer();
                 }
 //                else {
@@ -218,7 +217,7 @@ public class CompetitionTeleOp extends LinearOpMode {
                 imu.resetYaw();
                 pinpoint.resetIMU();
                 if (gamepad1.dpad_down){
-                    pinpoint.setPose(new Pose2d(-63.4,-63.4, Rotation2d.fromDegrees(0)));
+                    pinpoint.setPose(new Pose2d(-65.5,-65, Rotation2d.fromDegrees(0)));
                 }
             }
 

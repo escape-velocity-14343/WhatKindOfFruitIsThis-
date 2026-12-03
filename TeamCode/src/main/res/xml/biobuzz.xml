@@ -10,8 +10,6 @@
         <LynxModule name="Servo Hub" port="3">
             <Servo name="turret1" port="0" />
             <Servo name="turret2" port="5" />
-            <Servo name="hoodServo" port="1" />
-            <Servo name="railServo" port="2" />
             <Servo name="flowerServo" port="3" />
         </LynxModule>a
         <LynxModule name="Control Hub" port="173">
@@ -23,7 +21,7 @@
             <goBILDAPinpoint name="pinpoint" port="0" bus="1"/>
             <RevColorSensorV3 name="ballSensor" port="1" bus="0"/>
             <AnalogInput name="turretEncoder" port="3"/>
-            <Servo name="hoodServo2" port="0"/>
+            <Servo name="railServo" port="0"/>
         </LynxModule>
     </LynxUsbDevice>
 </Robot>

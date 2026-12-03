@@ -33,8 +33,8 @@ public class HoodSubsystem extends SubsystemBase {
     }
 
     public void setServo(double pos) {
-        this.hoodServo.setPosition(pos);
-        this.hoodServo2.setPosition(pos + offset);
+        //this.hoodServo.setPosition(pos);
+        //this.hoodServo2.setPosition(pos + offset);
     }
 
     @Override

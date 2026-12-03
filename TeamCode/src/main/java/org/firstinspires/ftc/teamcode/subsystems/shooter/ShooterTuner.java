@@ -37,6 +37,8 @@ public class ShooterTuner extends LinearOpMode {
     private TransferSubsystem transfer = null;
     public static boolean isPollen = false;
 
+    public static double railPos = 0.0;
+
     @Override
     public void runOpMode() {
         CommandScheduler.getInstance().reset();
@@ -95,11 +97,15 @@ public class ShooterTuner extends LinearOpMode {
             shooter.turret.setDegrees(turretDegrees);
             //shooter.rail.set(element);
 
+            /*
             if (element == ShooterSubsystem.ShooterElement.POLLEN) {
                 rail.pollen();
             } else {
                 rail.nectar();
             }
+            */
+
+            rail.setPos(railPos);
 
             telemetry.addData("Flywheel RPM", shooter.flywheel.getCurrentVelocity().into(RotationsPerMinute));
             telemetry.addData("Target Flywheel RPM", flywheelPowerOrRpm);
