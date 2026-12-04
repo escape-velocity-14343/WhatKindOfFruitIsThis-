@@ -149,7 +149,9 @@ public class ShooterSubsystem extends SubsystemBase {
                 Rotation2d.fromDegrees(robotVelocity.angVel.into(DegreesPerSecond))
         ), LoggingConstants.poseSchema);
 
-        PositionConstants.goalXOffset = 0.0;
+        double shadowOffset = getGoalXOffset(robotPose);
+
+        PositionConstants.goalXOffset = shadowOffset;
         PositionConstants.goalYOffset = 0.0;
 
         Pose2d goalPose = PositionConstants.getGoalPose();
@@ -161,7 +163,7 @@ public class ShooterSubsystem extends SubsystemBase {
         if (enableSOTM) {
             double tof = isPollen.getAsBoolean() ? pollenTOF.get(distance) : nectarTOF.get(distance);
 
-            PositionConstants.goalXOffset = (robotVelocity.linearVel.x.into(InchesPerSecond) * tof);
+            PositionConstants.goalXOffset = (robotVelocity.linearVel.x.into(InchesPerSecond) * tof) + shadowOffset;
             PositionConstants.goalYOffset = (robotVelocity.linearVel.y.into(InchesPerSecond) * tof);
 
             for (int i = 0; i < 10; i++) {
@@ -173,7 +175,7 @@ public class ShooterSubsystem extends SubsystemBase {
                 distance = robotPose.getTranslation().getDistance(goalPose.getTranslation());
                 tof = isPollen.getAsBoolean() ? pollenTOF.get(distance) : nectarTOF.get(distance);
 
-                PositionConstants.goalXOffset = (robotVelocity.linearVel.x.into(InchesPerSecond) * tof);
+                PositionConstants.goalXOffset = (robotVelocity.linearVel.x.into(InchesPerSecond) * tof) + shadowOffset;
                 PositionConstants.goalYOffset = (robotVelocity.linearVel.y.into(InchesPerSecond) * tof);
             }
         }
@@ -201,6 +203,33 @@ public class ShooterSubsystem extends SubsystemBase {
                 turretAngle,
                 pollen ? ShooterElement.POLLEN : ShooterElement.NECTAR
         );
+    }
+
+    public double getGoalXOffset(Pose2d turretPose) {
+        Pose2d highXWall = PositionConstants.getGoalPose().plus(new Transform2d(
+                new Translation2d(10.0, 0.0), new Rotation2d()
+        ));
+
+        Pose2d lowXWall = PositionConstants.getGoalPose().plus(new Transform2d(
+                new Translation2d(-10.0, 0.0), new Rotation2d()
+        ));
+
+        Translation2d deltaHigh = turretPose.getTranslation().minus(highXWall.getTranslation());
+        Translation2d deltaLow = turretPose.getTranslation().minus(lowXWall.getTranslation());
+
+        double highD = deltaHigh.getNorm();
+        double lowD = deltaLow.getNorm();
+
+        double highAlpha = Math.atan2(radiusOfPollenInches, highD);
+        double lowAlpha = Math.atan2(radiusOfPollenInches, lowD);
+
+        double highTheta = Math.atan2(deltaHigh.getY(), deltaHigh.getX());
+        double lowTheta = Math.atan2(deltaLow.getY(), deltaLow.getX());
+
+        highTheta += Math.copySign(highAlpha, highTheta);
+        lowTheta += Math.copySign(lowAlpha, lowTheta);
+
+        return radiusOfPollenInches * (smartTurretAimHighMult / Math.cos(highTheta) - smartTurretAimLowMult / Math.cos(lowTheta));
     }
 
     public void updateLuts() {
