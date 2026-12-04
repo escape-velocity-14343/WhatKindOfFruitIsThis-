@@ -21,22 +21,6 @@ public class ShooterConstants {
             -3350 + autoOffset
     };
 
-    public static double[] pollenRollerRpms = new double[]{
-            4300,
-            4300,
-            4300,
-            4450,
-            4500
-    };
-
-    public static double[] pollenHoodPoses = new double[]{
-            0.47,
-            0.5,
-            0.52,
-            0.55,
-            0.56
-    };
-
     public static double[] pollenTOFSeconds = new double[]{
             0.6521,
             0.6521,
@@ -59,22 +43,6 @@ public class ShooterConstants {
             -3400,
             -3650,
             -3950
-    };
-
-    public static double[] nectarRollerRpms = new double[]{
-            4400,
-            4300,
-            4400,
-            4450,
-            4450
-    };
-
-    public static double[] nectarHoodPoses = new double[]{
-            .52,
-            .56,
-            .56,
-            .56,
-            .58
     };
 
     public static double[] nectarTOFSeconds = new double[]{

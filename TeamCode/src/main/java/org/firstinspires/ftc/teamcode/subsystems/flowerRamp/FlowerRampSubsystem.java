@@ -1,14 +1,12 @@
-package org.firstinspires.ftc.teamcode.subsystems.spool;
+package org.firstinspires.ftc.teamcode.subsystems.flowerRamp;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.PwmControl;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.ServoImplEx;
 
 @Config
-public class RampSpoolSubsystem extends SubsystemBase {
+public class FlowerRampSubsystem extends SubsystemBase {
     private Servo spoolServo;
 
     public static double raisedPos = 0.1;
@@ -22,7 +20,7 @@ public class RampSpoolSubsystem extends SubsystemBase {
 
     private RampState state = RampState.UNKOWN;
 
-    public RampSpoolSubsystem(HardwareMap hardwareMap) {
+    public FlowerRampSubsystem(HardwareMap hardwareMap) {
         spoolServo = hardwareMap.get(Servo.class, "flowerServo");
     }
 

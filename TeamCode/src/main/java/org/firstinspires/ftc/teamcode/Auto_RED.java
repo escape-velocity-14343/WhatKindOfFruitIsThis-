@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.arcrobotics.ftclib.command.CommandScheduler;
-import com.arcrobotics.ftclib.command.ConditionalCommand;
 import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
@@ -20,20 +19,16 @@ import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.pinpoint.PinpointSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterConstants;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.flywheel.RollersOffCommand;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.flywheel.RollersOnCommand;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.rail.RailSubsystem2;
+import org.firstinspires.ftc.teamcode.subsystems.shooter.rail.RailSubsystem;
 
 import java.util.List;
 
 import gay.zharel.fateweaver.telemetry.Fate;
 
-import org.firstinspires.ftc.teamcode.subsystems.spool.LowerRampCommand;
-import org.firstinspires.ftc.teamcode.subsystems.spool.RaiseRampCommand;
-import org.firstinspires.ftc.teamcode.subsystems.spool.RampSpoolSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.transfer.SmartTransferCommand;
+import org.firstinspires.ftc.teamcode.subsystems.flowerRamp.LowerRampCommand;
+import org.firstinspires.ftc.teamcode.subsystems.flowerRamp.RaiseRampCommand;
+import org.firstinspires.ftc.teamcode.subsystems.flowerRamp.FlowerRampSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.transfer.TransferOffCommand;
-import org.firstinspires.ftc.teamcode.subsystems.transfer.TransferOnCommand;
 import org.firstinspires.ftc.teamcode.subsystems.transfer.TransferSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.vision.apriltag.ApriltagSubsystem;
 import org.firstinspires.ftc.vision.VisionPortal;
@@ -53,10 +48,10 @@ public class Auto_RED extends LinearOpMode {
         ApriltagSubsystem aprilTagDetection = new ApriltagSubsystem(hardwareMap, viewID, telemetry);
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
         ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap, telemetry);
-        RailSubsystem2 rail = new RailSubsystem2(hardwareMap);
+        RailSubsystem rail = new RailSubsystem(hardwareMap);
         TransferSubsystem transfer = new TransferSubsystem(hardwareMap, rail::getIsPollen);
         PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
-        RampSpoolSubsystem spool = new RampSpoolSubsystem(hardwareMap);
+        FlowerRampSubsystem spool = new FlowerRampSubsystem(hardwareMap);
 
         shooter.setPollenSupplier(rail::getIsPollen);
         drive = new MecanumDriveSubsystem(hardwareMap, () -> pinpoint.getHeading().getRadians());
@@ -81,8 +76,7 @@ public class Auto_RED extends LinearOpMode {
 
         CommandScheduler.getInstance().schedule(
                 new SequentialCommandGroup(
-                        new WaitCommand(0).andThen(
-                        new RollersOnCommand(shooter),
+                        new WaitCommand(0). andThen(
                         new WaitCommand(2000),
                         new InstantCommand(() -> intake.setPower(intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
                         new InstantCommand(() -> transfer.setPower(0.35)),
@@ -92,22 +86,19 @@ public class Auto_RED extends LinearOpMode {
                         //new transfer
                         //new Transf
                         //new InstantCommand(()->transfer.transfer()).alongWith(new InstantCommand(()->intake.setPower(1))).alongWith(new WaitCommand(4000)),
-                        new RollersOffCommand(shooter).alongWith(
-                                new TransferOffCommand(transfer, intake).alongWith(
-                                                new InstantCommand(() -> toPoint.maxTranslationPower = 0.6))),
+                        new TransferOffCommand(transfer, intake).alongWith(
+                                new InstantCommand(() -> toPoint.maxTranslationPower = 0.6))),
                         new GoToPointWithDefaultCommand(new Pose2d(-58, -64.8, Rotation2d.fromDegrees(180)), toPoint, 3.0, 10.0),
                         new WaitCommand(1000),
                         new GoToPointWithDefaultCommand(new Pose2d(-14.15, -64.8, Rotation2d.fromDegrees(90)), toPoint),
 
-                        new RollersOnCommand(shooter),
                         new WaitCommand(1000),
                         //new SmartTransferCommand(shooter, transfer, intake, 2000),
                         ////new TransferOnCommand(transfer, intake),
                         new InstantCommand(() -> intake.setPower(intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
                         new InstantCommand(() -> transfer.transfer()),
                         new WaitCommand(1000),
-                        new RollersOffCommand(shooter).alongWith(
-                                new TransferOffCommand(transfer, intake)),
+                        new TransferOffCommand(transfer, intake),
 
                         new GoToPointWithDefaultCommand(new Pose2d(-44.5, -24.5, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
                         new LowerRampCommand(spool),
@@ -118,15 +109,13 @@ public class Auto_RED extends LinearOpMode {
 
                         new GoToPointWithDefaultCommand(new Pose2d(-37, 56, Rotation2d.fromDegrees(90)), toPoint),
 
-                        new RollersOnCommand(shooter),
                         new WaitCommand(1000),
                         //new SmartTransferCommand(shooter, transfer, intake, 2000),
                         //new TransferOnCommand(transfer, intake),
                         new InstantCommand(() -> intake.setPower(intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
                         new InstantCommand(() -> transfer.transfer()),
                         new WaitCommand(3000),
-                        new RollersOffCommand(shooter).alongWith(
-                                new TransferOffCommand(transfer, intake)),
+                        new TransferOffCommand(transfer, intake),
 
                         new GoToPointWithDefaultCommand(new Pose2d(-18, 50, Rotation2d.fromDegrees(90)), toPoint),
                         new LowerRampCommand(spool),
@@ -136,19 +125,16 @@ public class Auto_RED extends LinearOpMode {
                         new WaitCommand(1000),
                         new RaiseRampCommand(spool),
 
-                        new RollersOnCommand(shooter),
                         new WaitCommand(1000),
                         //new SmartTransferCommand(shooter, transfer, intake, 2000),
                         //new TransferOnCommand(transfer, intake),
                         new InstantCommand(() -> intake.setPower(intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
                         new InstantCommand(() -> transfer.transfer()),
                         new WaitCommand(2000),
-                        new RollersOffCommand(shooter).alongWith(
-                                new TransferOffCommand(transfer, intake)),
+                        new TransferOffCommand(transfer, intake),
 
                         new GoToPointWithDefaultCommand(new Pose2d(-61, 25, Rotation2d.fromDegrees(-90)), toPoint, 1.0, 5.0))
-
-                ));
+        );
                         //new ConditionalCommand(
                         //        new SequentialCommandGroup(
                         //                new GoToPointWithDefaultCommand(new Pose2d(-32.3, -62.8, Rotation2d.fromDegrees(180)), toPoint, 3.0, 10.0),
@@ -348,11 +334,8 @@ public class Auto_RED extends LinearOpMode {
             CommandScheduler.getInstance().run();
             shooter.update(pinpoint.getPose(), pinpoint.getVelocityBetter());
             shooter.flywheel.periodic();
-            shooter.rollers.periodic();
             telemetry.addData("flywheel TARGET velocity", shooter.flywheel.getCurrentTargetVelocity());
             telemetry.addData("flywheel REAL velocity", shooter.flywheel.getCurrentVelocity());
-            telemetry.addData("roller TARGET velocity", shooter.rollers.getCurrentTargetVelocity());
-            telemetry.addData("roller REAL velocity", shooter.rollers.getCurrentTargetVelocity());
             telemetry.addData("auto offset", ShooterConstants.autoOffset);
             Fate.log("Util/LoopMs", loopTime.milliseconds());
             loopTime.reset();

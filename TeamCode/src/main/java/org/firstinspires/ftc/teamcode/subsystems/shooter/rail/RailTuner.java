@@ -12,7 +12,7 @@ public class RailTuner extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        RailSubsystem2 rail = new RailSubsystem2(hardwareMap);
+        RailSubsystem rail = new RailSubsystem(hardwareMap);
         waitForStart();
         while (opModeIsActive()) {
             rail.setPos(position);

@@ -4,58 +4,36 @@ import com.acmerobotics.dashboard.config.Config;
 import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
-import dev.nextftc.units.Measure;
-import dev.nextftc.units.measuretypes.Angle;
-import dev.nextftc.units.unittypes.AngleUnit;
-import gay.zharel.fateweaver.telemetry.Fate;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
-
-import static dev.nextftc.units.Units.Degrees;
 
 @Config
 public class RailSubsystem extends SubsystemBase {
-    public static double railPollenPos = 0.3;
-    public static double railNectarPos = 0.47;
-
-    private ShooterSubsystem.ShooterElement element = ShooterSubsystem.ShooterElement.POLLEN;
-    private final Servo railServo;
-
-    public RailSubsystem(HardwareMap hardwareMap) {
-        this.railServo = hardwareMap.servo.get("railServo");
+    public static double railPollenPos = 0.0; //0.85;
+    public static double railNectarPos = 0.5;
+    private boolean isPollen = true;
+    Servo railServo;
+    public RailSubsystem(HardwareMap hwMap){
+        railServo = hwMap.get(Servo.class, "railServo");
     }
 
-    /**
-     * warning: will make the element logging invalid
-     */
-
-    public void position(double pos){
+    public void setPos(double pos){
         railServo.setPosition(pos);
+
     }
 
-    public void setServo(double pos) {
-        this.railServo.setPosition(pos);
+    public double curPos(){
+        return railServo.getPosition();
     }
 
-    public void pollen() {
-        this.element = ShooterSubsystem.ShooterElement.POLLEN;
-        setServo(railPollenPos);
+    public void pollen(){
+        railServo.setPosition(railPollenPos);
+        isPollen = true;
+    }
+    public void nectar(){
+        railServo.setPosition(railNectarPos);
+        isPollen = false;
     }
 
-    public void nectar() {
-        this.element = ShooterSubsystem.ShooterElement.NECTAR;
-        setServo(railNectarPos);
+    public boolean getIsPollen() {
+        return this.isPollen;
     }
-
-    public void set(ShooterSubsystem.ShooterElement element) {
-        switch (element) {
-            case POLLEN -> pollen();
-            case NECTAR -> nectar();
-        }
-    }
-
-    @Override
-    public void periodic() {
-        Fate.log("Shooter/Rail/Element", element.name());
-    }
-
 }

@@ -18,38 +18,21 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import android.graphics.Color;
-import android.util.Log;
-import android.util.Size;
-
 //import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 //import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
 //import org.firstinspires.ftc.teamcode.subsystems.vision.VisionSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.pinpoint.OctoquadSubsystem;
-import org.firstinspires.ftc.vision.VisionPortal;
-import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
-import org.firstinspires.ftc.vision.opencv.ColorBlobLocatorProcessor;
-import org.firstinspires.ftc.vision.opencv.ColorSpace;
-import org.firstinspires.ftc.teamcode.subsystems.lib.VisionPortal.ColorBlobLocatorProcessorMulti;
-import org.firstinspires.ftc.teamcode.subsystems.lib.VisionPortal.ColorRange;
-import org.firstinspires.ftc.teamcode.subsystems.lib.VisionPortal.ImageRegion;
-import org.opencv.core.Scalar;
-
-import java.util.concurrent.TimeUnit;
 
 import gay.zharel.fateweaver.telemetry.Fate;
 
-import org.firstinspires.ftc.teamcode.subsystems.ColorSensorSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.PositionConstants;
-import org.firstinspires.ftc.teamcode.subsystems.spool.RampSpoolSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.flowerRamp.FlowerRampSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.pinpoint.PinpointSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.drive.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.transfer.TransferSubsystem;
 //import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.hood.HoodSubsystem2;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.rail.RailSubsystem2;
+import org.firstinspires.ftc.teamcode.subsystems.shooter.rail.RailSubsystem;
 
 import java.util.List;
 
@@ -60,7 +43,6 @@ public class CompetitionTeleOp extends LinearOpMode {
     public static int shooterVelocity = -5000;
     public static double intakePhasePeriodSeconds = -100;
     public static double intakePhaseSeconds = 10;
-    public static double rollerThrottle = 1.0;
     boolean isDown = false;
     boolean lastX = false;
     boolean lastY = false;
@@ -79,14 +61,14 @@ public class CompetitionTeleOp extends LinearOpMode {
         for (LynxModule hub : hubs) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
-        RailSubsystem2 rail = new RailSubsystem2(hardwareMap);
+        RailSubsystem rail = new RailSubsystem(hardwareMap);
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
         TransferSubsystem transfer = new TransferSubsystem(hardwareMap, rail::getIsPollen);
         ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap, telemetry);
         shooter.setPollenSupplier(rail::getIsPollen);
         PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
-        RampSpoolSubsystem spool = new RampSpoolSubsystem(hardwareMap);
-        ColorSensorSubsystem colorSensor = new ColorSensorSubsystem(hardwareMap);
+        FlowerRampSubsystem spool = new FlowerRampSubsystem(hardwareMap);
+        //ColorSensorSubsystem colorSensor = new ColorSensorSubsystem(hardwareMap);
         //VisionSubsystem vision = new VisionSubsystem(hardwareMap, telemetry);
 
         MecanumDriveSubsystem drive = new MecanumDriveSubsystem(hardwareMap, () -> pinpoint.getHeading().getRadians());
@@ -128,8 +110,6 @@ public class CompetitionTeleOp extends LinearOpMode {
             telemetry.addData("Shooter RPM", shooter.flywheel.getCurrentVelocity()
                     .into(RotationsPerMinute));
             telemetry.addData("Shooter Target RPM", shooter.flywheel.getCurrentTargetVelocity().into(RotationsPerMinute));
-            telemetry.addData("Counter roller RPM", shooter.rollers.getCurrentVelocity().into(RotationsPerMinute));
-            telemetry.addData("Counter roller Target RPM", shooter.rollers.getCurrentTargetVelocity().into(RotationsPerMinute));
             pinpoint.periodic();
             drive.driveFC(-gamepad1.left_stick_y, -gamepad1.left_stick_x, gamepad1.right_stick_x, pinpoint.getHeading().getRadians());
             //if (gamepad1.x){
@@ -180,7 +160,6 @@ public class CompetitionTeleOp extends LinearOpMode {
             if (gamepad1.left_bumper) {
                 intake.setPower(-0.5);
                 transfer.reject();
-                shooter.isUsingRollers = false;
             }
 
             else if ((gamepad1.right_trigger > 0.5) ||
@@ -192,11 +171,8 @@ public class CompetitionTeleOp extends LinearOpMode {
                 if (intakePhaseTimer.seconds() > intakePhaseSeconds + intakePhasePeriodSeconds) {
                     intakePhaseTimer.reset();
                 }
-                //shooter.rollers.setTargetVelocity(RotationsPerMinute.of(CounterrollerSubsystem.pollenRPM));
-                //shooter.isUsingRollers = true;
                 shooter.update(pinpoint.getPose(), pinpoint.getVelocityBetter());
                 if (Math.abs(shooter.flywheel.getCurrentVelocity().into(RotationsPerMinute) - shooter.flywheel.getCurrentTargetVelocity().into(RotationsPerMinute)) < 280){
-                //&& shooter.rollerPotentialVelocity.into(RotationsPerMinute) + 100 > shooter.rollers.getCurrentVelocity().into(RotationsPerMinute) && shooter.rollerPotentialVelocity.into(RotationsPerMinute) - 100 < shooter.rollers.getCurrentVelocity().into(RotationsPerMinute)){
                     transfer.transfer();
                 }
 //                else {
@@ -206,12 +182,10 @@ public class CompetitionTeleOp extends LinearOpMode {
             else if (gamepad1.left_trigger > 0.5){
                 intake.setPower(1);
                 transfer.off();
-                shooter.isUsingRollers = true;
             }
             else {
                 intake.on();
                 transfer.off();
-                shooter.isUsingRollers = false;
             }
             if (gamepad1.options) {
                 imu.resetYaw();
@@ -272,7 +246,6 @@ public class CompetitionTeleOp extends LinearOpMode {
             //}
 
             shooter.flywheel.periodic();
-            shooter.rollers.periodic();
 
         }
     }

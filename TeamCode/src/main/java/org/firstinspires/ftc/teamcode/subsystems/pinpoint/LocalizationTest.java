@@ -11,25 +11,25 @@ public class LocalizationTest extends LinearOpMode {
     @Override
     public void runOpMode() {
 
-        PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
-        MecanumDriveSubsystem mecanum = new MecanumDriveSubsystem(hardwareMap, () -> pinpoint.getHeading().getRadians());
+        //PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
+        MecanumDriveSubsystem mecanum = new MecanumDriveSubsystem(hardwareMap, () -> 0.0);//pinpoint.getHeading().getRadians());
 
-        pinpoint.reset();
+        //pinpoint.reset();
 
         waitForStart();
 
         while (opModeIsActive()) {
 
             if (gamepad1.startWasPressed()) {
-                pinpoint.reset();
+                //pinpoint.reset();
             }
 
-            pinpoint.periodic();
+            //pinpoint.periodic();
 
-            mecanum.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+            mecanum.drive(-gamepad1.left_stick_y, -gamepad1.left_stick_x, gamepad1.right_stick_x);
 
-            telemetry.addData("Pinpoint pose", pinpoint.getPose());
-            Fate.log("Pinpoint/Pose", pinpoint.getPose());
+            //telemetry.addData("Pinpoint pose", pinpoint.getPose());
+            //Fate.log("Pinpoint/Pose", pinpoint.getPose());
             telemetry.update();
         }
 

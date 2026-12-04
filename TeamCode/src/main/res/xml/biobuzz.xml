@@ -1,27 +1,34 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
 <Robot type="FirstInspires-FTC">
     <LynxUsbDevice name="Control Hub Portal" serialNumber="(embedded)" parentModuleAddress="173">
-        <LynxModule name="Expansion Hub" port="2">
+        <LynxModule name="Expansion Hub 1" port="1">
             <goBILDA5202SeriesMotor name="intakeMotor" port="0" />
             <goBILDA5202SeriesMotor name="transferMotor" port="1" />
             <goBILDA5202SeriesMotor name="counterrollerMotor" port="2" />
             <goBILDA5202SeriesMotor name="flywheelMotor" port="3" />
+            <Servo name="railServo" port="5"/>
+            <Servo name="turret1" port="0"/>
         </LynxModule>
-        <LynxModule name="Servo Hub" port="3">
-            <Servo name="turret1" port="0" />
-            <Servo name="turret2" port="5" />
-            <Servo name="flowerServo" port="3" />
-        </LynxModule>a
         <LynxModule name="Control Hub" port="173">
             <goBILDA5202SeriesMotor name="driveFrontLeft" port="0" />
             <goBILDA5202SeriesMotor name="driveFrontRight" port="1" />
             <goBILDA5202SeriesMotor name="driveBackLeft" port="2" />
             <goBILDA5202SeriesMotor name="driveBackRight" port="3" />
-            <LynxEmbeddedIMU name="imu" port="0" bus="0" />
+            <ControlHubImuBHI260AP name="imu" port="0" bus="0" />
             <goBILDAPinpoint name="pinpoint" port="0" bus="1"/>
-            <RevColorSensorV3 name="ballSensor" port="1" bus="0"/>
+<!--            <RevColorSensorV3 name="ballSensor" port="1" bus="0"/>-->
             <AnalogInput name="turretEncoder" port="3"/>
-            <Servo name="railServo" port="0"/>
+            <Servo name="transferRollers" port="1"/>
+            <Servo name="flowerServo" port="2"/>
         </LynxModule>
     </LynxUsbDevice>
 </Robot>
+
+<!--v2: -->
+<!--<LynxUsbDevice name="Control Hub Portal" serialNumber="(embedded)" parentModuleAddress="173">
+        <LynxModule name="Expansion Hub 1" port="1">
+        </LynxModule>
+        <LynxModule name="Control Hub" port="173">
+            <ControlHubImuBHI260AP name="imu" port="0" bus="0" />
+        </LynxModule>
+    </LynxUsbDevice>-->
