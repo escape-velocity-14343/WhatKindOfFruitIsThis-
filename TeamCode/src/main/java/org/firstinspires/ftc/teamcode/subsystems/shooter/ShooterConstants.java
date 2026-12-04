@@ -89,4 +89,7 @@ public class ShooterConstants {
 
     public static boolean enableSOTM = true;
     public static double offsetSeconds = 0.0875;
+    public static double radiusOfPollenInches = 1.4;
+    public static double smartTurretAimHighMult = 1;
+    public static double smartTurretAimLowMult = -1;
 }
