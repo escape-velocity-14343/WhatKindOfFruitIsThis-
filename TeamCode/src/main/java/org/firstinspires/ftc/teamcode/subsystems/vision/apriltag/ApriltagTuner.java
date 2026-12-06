@@ -25,8 +25,7 @@ public class ApriltagTuner extends LinearOpMode {
     @Override
     public void runOpMode() {
         PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
-        VisionSubsystem vision = new VisionSubsystem(hardwareMap,
-                telemetry);
+        VisionSubsystem vision = new VisionSubsystem(hardwareMap, pinpoint, telemetry, "RED");
 
         PoseEstimator<Pose2d> estimator = new PoseEstimator<>(pinpoint,
                 new Matrix<>(new double[][]{

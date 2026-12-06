@@ -6,58 +6,47 @@ import com.acmerobotics.dashboard.config.Config;
 public class ShooterConstants {
     public static int autoOffset = -200;
     public static double[] pollenDistances = new double[]{
-            33,
-            50,
-            58,
-            72,
-            91
+            40,
+            48,
+            56,
+            62
     };
-
     public static double[] pollenFlywheelRpms = new double[]{
-            -2800 + autoOffset,
-            -2850 + autoOffset,
-            -2900 + autoOffset,
-            -3000 + autoOffset,
-            -3350 + autoOffset
+            2450,
+            2450,
+            2500,
+            2600
     };
 
     public static double[] pollenTOFSeconds = new double[]{
             0.6521,
-            0.6521,
-            0.726,
-            0.726,
             0.85
     };
 
     public static double[] nectarDistances = new double[]{
-            33,
-            51,
-            59,
-            73,
-            92
+            //30,
+            40,
+            48,
+            56,
+            62
     };
-
     public static double[] nectarFlywheelRpms = new double[]{
-            -3100,
-            -3250,
-            -3400,
-            -3650,
-            -3950
+            //2500,
+            2550,
+            2600,
+            2700,
+            2750
     };
 
     public static double[] nectarTOFSeconds = new double[]{
-
             //
-            0.3,
-            0.4,
-            0.5,
-            0.7,
+            0.6,
             0.9
     };
 
-    public static boolean enableSOTM = true;
+    public static boolean enableSOTM = false;
     public static double offsetSeconds = 0.0875;
-    public static double radiusOfPollenInches = 1.4;
+    public static double radiusOfPollenInches = 0.0;
     public static double smartTurretAimHighMult = 1;
     public static double smartTurretAimLowMult = -1;
 }

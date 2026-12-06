@@ -71,6 +71,7 @@ public class ShooterTuner extends LinearOpMode {
                 shooter.flywheel.setPower(flywheelPowerOrRpm);
             } else {
                 shooter.flywheel.setTargetVelocity(RotationsPerMinute.of(flywheelPowerOrRpm));
+                telemetry.addData("flywheel", "ok");
             }
 
             if (enableIntakeTransfer) {
@@ -98,6 +99,8 @@ public class ShooterTuner extends LinearOpMode {
             telemetry.addData("Target Flywheel RPM", flywheelPowerOrRpm);
 
             //telemetry.addData("Pinpoint", pinpoint.getPose());
+
+            shooter.flywheel.periodic();
 
             telemetry.update();
         }

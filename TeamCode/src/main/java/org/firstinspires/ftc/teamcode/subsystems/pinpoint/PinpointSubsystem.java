@@ -39,10 +39,10 @@ public class PinpointSubsystem extends SubsystemBase {
     GoBildaPinpointDriver.DeviceStatus deviceStatus = GoBildaPinpointDriver.DeviceStatus.NOT_READY;
 
     public static boolean flipX = false;
-    public static boolean flipY = true;
+    public static boolean flipY = false;
     // inches
-    public static double xEncOffset = 2.8;
-    public static double yEncOffset = -3.8;
+    public static double xEncOffset = -4;
+    public static double yEncOffset = -5.5;
 
     protected    Pose2D lastGoodPose = new Pose2D(INCH, 0, 0, AngleUnit.DEGREES, 0);
     public long currentTimestamp = 0;

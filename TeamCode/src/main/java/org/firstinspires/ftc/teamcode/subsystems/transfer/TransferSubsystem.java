@@ -15,8 +15,8 @@ import gay.zharel.fateweaver.telemetry.Fate;
 
 @Config
 public class TransferSubsystem extends SubsystemBase {
-    public static double transferPollenPos = 0.65;
-    public static double transferNectarPos = 0.2;
+    public static double transferPollenPos = 0.6;
+    public static double transferNectarPos = 0.3;
 
     public static double transferIntakeSpeed = 1;
     public static double transferPollenTransferSpeed = 1;
@@ -38,6 +38,10 @@ public class TransferSubsystem extends SubsystemBase {
     public void setPower(double power) {
         transferMotor.setPower(power);
         Fate.log("Transfer/Power", power);
+    }
+
+    public double getPower() {
+        return transferMotor.getPower();
     }
 
     public void setElement(ShooterSubsystem.ShooterElement element) {

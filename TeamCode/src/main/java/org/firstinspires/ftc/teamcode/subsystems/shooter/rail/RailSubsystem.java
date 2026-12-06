@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 @Config
 public class RailSubsystem extends SubsystemBase {
     public static double railPollenPos = 0.0; //0.85;
-    public static double railNectarPos = 0.5;
+    public static double railNectarPos = 0.7;
     private boolean isPollen = true;
     Servo railServo;
     public RailSubsystem(HardwareMap hwMap){

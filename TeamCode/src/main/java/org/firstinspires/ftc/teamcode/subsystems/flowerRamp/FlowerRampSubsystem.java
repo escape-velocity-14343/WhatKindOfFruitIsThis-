@@ -9,8 +9,8 @@ import com.qualcomm.robotcore.hardware.Servo;
 public class FlowerRampSubsystem extends SubsystemBase {
     private Servo spoolServo;
 
-    public static double raisedPos = 0.1;
-    public static double loweredPos = 0.48;
+    public static double raisedPos = 0.35;
+    public static double loweredPos = 0.65;
 
     public enum RampState {
         RAISED,
@@ -18,7 +18,7 @@ public class FlowerRampSubsystem extends SubsystemBase {
         UNKOWN
     }
 
-    private RampState state = RampState.UNKOWN;
+    public RampState state = RampState.UNKOWN;
 
     public FlowerRampSubsystem(HardwareMap hardwareMap) {
         spoolServo = hardwareMap.get(Servo.class, "flowerServo");

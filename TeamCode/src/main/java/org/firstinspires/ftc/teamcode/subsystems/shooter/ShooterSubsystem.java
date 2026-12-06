@@ -103,7 +103,7 @@ public class ShooterSubsystem extends SubsystemBase {
         updateLuts();
         this.flywheel = new FlywheelSubsystem(hardwareMap, isPollen);
         //this.rail = new RailSubsystem(hardwareMap);
-        this.turret = new TurretSubsystem(hardwareMap);
+        this.turret = new TurretSubsystem(hardwareMap, telemetry);
         this.telemetry = telemetry;
 
         velocityInterpolator.setKeepSeconds(0.5);
@@ -131,7 +131,7 @@ public class ShooterSubsystem extends SubsystemBase {
         this.state = calculateTargetShooterState(robotPose);
         this.turret.setDegrees(state.turretAngle.into(Degrees));
         this.flywheel.setTargetVelocity(state.flywheelAngVel);
-        Fate.log("Shooter/TargetState", state, shooterStateSchema);
+        Fate.log("Sho   oter/TargetState", state, shooterStateSchema);
         Fate.log("Shooter/CurrentState", new ShooterState(
                 flywheel.getCurrentVelocity(),
                 state.turretAngle,
@@ -149,7 +149,10 @@ public class ShooterSubsystem extends SubsystemBase {
                 Rotation2d.fromDegrees(robotVelocity.angVel.into(DegreesPerSecond))
         ), LoggingConstants.poseSchema);
 
-        double shadowOffset = getGoalXOffset(robotPose);
+        // this will auto-rotate the turret offset to be correct
+        Pose2d turretPose = robotPose.plus(new Transform2d(PositionConstants.TURRET_OFFSET, new Rotation2d()));
+
+        double shadowOffset = getGoalXOffset(turretPose);
 
         PositionConstants.goalXOffset = shadowOffset;
         PositionConstants.goalYOffset = 0.0;
@@ -180,9 +183,6 @@ public class ShooterSubsystem extends SubsystemBase {
             }
         }
         Fate.log("Goal/GoalPose", goalPose, LoggingConstants.poseSchema);
-
-        // this will auto-rotate the turret offset to be correct
-        Pose2d turretPose = robotPose.plus(new Transform2d(PositionConstants.TURRET_OFFSET, new Rotation2d()));
 
         Translation2d differenceBetweenPoses = goalPose.getTranslation().minus(turretPose.getTranslation());
         // find angle: atan2 + subtract robot heading

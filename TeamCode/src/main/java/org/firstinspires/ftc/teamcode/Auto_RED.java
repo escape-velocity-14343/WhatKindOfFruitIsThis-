@@ -45,7 +45,7 @@ public class Auto_RED extends LinearOpMode {
         CommandScheduler.getInstance().reset();
         PositionConstants.rightGoalIsUp = true;
         int viewID = VisionPortal.makeMultiPortalView(2, VisionPortal.MultiPortalLayout.VERTICAL)[0];
-        ApriltagSubsystem aprilTagDetection = new ApriltagSubsystem(hardwareMap, viewID, telemetry);
+        //ApriltagSubsystem aprilTagDetection = new ApriltagSubsystem(hardwareMap, viewID, telemetry);
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
         ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap, telemetry);
         RailSubsystem rail = new RailSubsystem(hardwareMap);
