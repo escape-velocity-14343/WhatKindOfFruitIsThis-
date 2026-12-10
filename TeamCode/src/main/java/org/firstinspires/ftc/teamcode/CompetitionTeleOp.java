@@ -54,7 +54,7 @@ public class CompetitionTeleOp extends LinearOpMode {
     public static boolean isPollen = true;
     //public static double flywheelVelocity
 
-    public static double nectarTurretOffset = 10;
+    public static double nectarTurretOffset = 7;
 
     public static String team = "RED";
 
@@ -143,6 +143,8 @@ public class CompetitionTeleOp extends LinearOpMode {
                 if (gamepad2.right_trigger > 0.75 ){
                     shooter.turret.man_lock = true;
                 }
+            } else if (gamepad2.left_bumper && gamepad2.right_bumper) {
+                shooter.turret.man_lock = false;
             }
 
             if (gamepad2.a || gamepad1.a){
@@ -234,6 +236,18 @@ public class CompetitionTeleOp extends LinearOpMode {
                 }
             }
 
+            if (gamepad2.dpadLeftWasPressed()) {
+                TurretSubsystem.offsetDegreesStatic += 3;
+            } else if (gamepad2.dpadRightWasPressed()) {
+                TurretSubsystem.offsetDegreesStatic -= 3;
+            }
+
+            if (gamepad2.dpadUpWasPressed()) {
+                ShooterSubsystem.rpmOffset += 15.0;
+            } else if (gamepad2.dpadDownWasPressed()) {
+                ShooterSubsystem.rpmOffset -= 15.0;
+            }
+
             //if (gamepad1.right_trigger > 0.05) {
             //    transfer.reject();
             //} else
@@ -277,10 +291,10 @@ public class CompetitionTeleOp extends LinearOpMode {
             telemetry.update();
 
             if (isPollen) {
-                TurretSubsystem.offsetDegrees = 80;
+                TurretSubsystem.offsetDegrees = TurretSubsystem.offsetDegreesStatic;
             }
             else {
-                TurretSubsystem.offsetDegrees = 80 - nectarTurretOffset;
+                TurretSubsystem.offsetDegrees = TurretSubsystem.offsetDegreesStatic - nectarTurretOffset;
             }
 
             shooter.update(pinpoint.getPose(), pinpoint.getVelocityBetter());

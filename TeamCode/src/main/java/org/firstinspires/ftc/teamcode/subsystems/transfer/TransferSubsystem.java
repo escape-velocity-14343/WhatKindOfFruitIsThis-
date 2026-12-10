@@ -16,7 +16,7 @@ import gay.zharel.fateweaver.telemetry.Fate;
 @Config
 public class TransferSubsystem extends SubsystemBase {
     public static double transferPollenPos = 0.6;
-    public static double transferNectarPos = 0.3;
+    public static double transferNectarPos = 0.4;
 
     public static double transferIntakeSpeed = 1;
     public static double transferPollenTransferSpeed = 1;

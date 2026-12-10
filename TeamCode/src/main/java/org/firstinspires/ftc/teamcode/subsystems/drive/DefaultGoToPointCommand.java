@@ -34,7 +34,7 @@ public class DefaultGoToPointCommand extends CommandBase {
 
     public DrivetrainSquIDController drivetrainSquIDController = new DrivetrainSquIDController();
 
-    public static double translationkP = 0.04;
+    public static double translationkP = -0.04;
     public static double translationkI = 0;
     public static double translationkD = 0;
     public static double headingkP = 0.075;
@@ -155,8 +155,8 @@ public class DefaultGoToPointCommand extends CommandBase {
         }
         double hMove = -rotSpeedSupplier.getAsDouble();
 
-        drive.drive(Throttle.of(xMove).into(AppliedThrottle),
-                Throttle.of(yMove).into(AppliedThrottle),
+        drive.drive(-Throttle.of(yMove).into(AppliedThrottle),
+                Throttle.of(xMove).into(AppliedThrottle),
                 Throttle.of(hMove).into(AppliedThrottle));
 
         //if (toggle) {

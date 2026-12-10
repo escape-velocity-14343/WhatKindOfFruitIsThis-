@@ -14,8 +14,10 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 @Config
 public class TurretSubsystem {
     private ServoImplEx turretServo1;
+    public static double offsetDegreesStatic = 231; //180;
 
-    public static double offsetDegrees = 80;
+    public static double offsetDegrees = offsetDegreesStatic;
+
 
     public boolean man_lock = false;
 
@@ -34,7 +36,14 @@ public class TurretSubsystem {
 
     public void setDegrees(double degrees){
         Log.println(Log.INFO, "turret", "input degrees: " + degrees);
-        setPos((-degrees + offsetDegrees)/360);
+        double pos = (-degrees + offsetDegrees) / 360.0;
+        pos = pos % (1.0);
+        if (pos < 0) {
+            pos += 1.0;
+        } else if (pos > 1.0) {
+            pos -= 1.0;
+        }
+        setPos(pos);
     }
 
     public double getDegrees(){

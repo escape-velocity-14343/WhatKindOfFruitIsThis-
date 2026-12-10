@@ -44,6 +44,7 @@ public class ShooterSubsystem extends SubsystemBase {
     public TunableInterpLUT nectarTOF = new TunableInterpLUT();
     public BooleanSupplier isPollen = () -> true;
     public static Boolean isAuton = false;
+    public static double rpmOffset = 0;
 
     public TunableInterpLUT getFlywheelUsing() {
         return isPollen.getAsBoolean() ? pollenVelocity : nectarVelocity;
@@ -131,7 +132,7 @@ public class ShooterSubsystem extends SubsystemBase {
         this.state = calculateTargetShooterState(robotPose);
         this.turret.setDegrees(state.turretAngle.into(Degrees));
         this.flywheel.setTargetVelocity(state.flywheelAngVel);
-        Fate.log("Sho   oter/TargetState", state, shooterStateSchema);
+        Fate.log("Shooter/TargetState", state, shooterStateSchema);
         Fate.log("Shooter/CurrentState", new ShooterState(
                 flywheel.getCurrentVelocity(),
                 state.turretAngle,
@@ -194,7 +195,7 @@ public class ShooterSubsystem extends SubsystemBase {
 
         boolean pollen = isPollen.getAsBoolean();
 
-        AngularVelocity flywheelVelocity = RotationsPerMinute.of(getFlywheelUsing().get(Range.clip(robotPose.getTranslation().getDistance(PositionConstants.getGoalPose().getTranslation())
+        AngularVelocity flywheelVelocity = RotationsPerMinute.of(rpmOffset + getFlywheelUsing().get(Range.clip(robotPose.getTranslation().getDistance(PositionConstants.getGoalPose().getTranslation())
                 , min(pollenDistances[0], nectarDistances[0]) + 0.1,
                 Math.max(pollenDistances[pollenDistances.length - 1], nectarDistances[nectarDistances.length - 1]) - 0.1)));
 

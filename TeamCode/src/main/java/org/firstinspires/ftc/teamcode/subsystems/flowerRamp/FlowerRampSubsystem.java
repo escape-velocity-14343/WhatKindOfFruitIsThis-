@@ -10,7 +10,7 @@ public class FlowerRampSubsystem extends SubsystemBase {
     private Servo spoolServo;
 
     public static double raisedPos = 0.35;
-    public static double loweredPos = 0.65;
+    public static double loweredPos = 0.6;
 
     public enum RampState {
         RAISED,

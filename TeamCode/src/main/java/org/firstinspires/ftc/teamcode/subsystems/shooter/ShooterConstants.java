@@ -20,28 +20,32 @@ public class ShooterConstants {
 
     public static double[] pollenTOFSeconds = new double[]{
             0.6521,
-            0.85
+            0.85,
+            1.05,
+            1.25
     };
 
     public static double[] nectarDistances = new double[]{
-            //30,
+            30,
             40,
             48,
             56,
             62
     };
     public static double[] nectarFlywheelRpms = new double[]{
-            //2500,
             2550,
             2600,
             2700,
-            2750
+            2800,
+            2850
     };
 
     public static double[] nectarTOFSeconds = new double[]{
-            //
             0.6,
-            0.9
+            0.9,
+            1.3,
+            1.7,
+            2.1
     };
 
     public static boolean enableSOTM = false;
