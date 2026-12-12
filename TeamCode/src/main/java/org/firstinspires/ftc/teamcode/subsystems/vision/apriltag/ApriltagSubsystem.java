@@ -33,7 +33,7 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
     public static CameraConfig config = new CameraConfig(
             "shooterCam",
             "Apriltag",
-            false,
+            true,
             640,
             480,
             VisionPortal.StreamFormat.MJPEG,

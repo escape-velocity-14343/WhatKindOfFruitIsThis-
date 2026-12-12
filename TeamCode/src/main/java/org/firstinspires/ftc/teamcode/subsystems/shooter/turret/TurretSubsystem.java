@@ -14,9 +14,11 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 @Config
 public class TurretSubsystem {
     private ServoImplEx turretServo1;
-    public static double offsetDegreesStatic = 231; //180;
+    public static double offsetDegreesStatic = 167; //180;
 
     public static double offsetDegrees = offsetDegreesStatic;
+
+    public static double gearRatio = -20.0 / 15.0;
 
 
     public boolean man_lock = false;
@@ -24,6 +26,7 @@ public class TurretSubsystem {
     public TurretSubsystem(HardwareMap hardwareMap, Telemetry telemetry) {
         turretServo1 = (ServoImplEx) hardwareMap.get(Servo.class, "turret1");
         PwmControl.PwmRange pwmRange = new PwmControl.PwmRange(812, 2258);
+        //PwmControl.PwmRange pwmRange = new PwmControl.PwmRange(500, 2500);
         turretServo1.setPwmRange(pwmRange);
     }
 
@@ -36,6 +39,7 @@ public class TurretSubsystem {
 
     public void setDegrees(double degrees){
         Log.println(Log.INFO, "turret", "input degrees: " + degrees);
+        //double pos = (degrees + offsetDegrees)/(360.0 * gearRatio);
         double pos = (-degrees + offsetDegrees) / 360.0;
         pos = pos % (1.0);
         if (pos < 0) {
