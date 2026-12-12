@@ -236,6 +236,7 @@ public class CompetitionTeleOp extends LinearOpMode {
                 }
             }
 
+            /*
             if (gamepad2.dpadLeftWasPressed()) {
                 TurretSubsystem.offsetDegreesStatic += 3;
             } else if (gamepad2.dpadRightWasPressed()) {
@@ -247,6 +248,7 @@ public class CompetitionTeleOp extends LinearOpMode {
             } else if (gamepad2.dpadDownWasPressed()) {
                 ShooterSubsystem.rpmOffset -= 15.0;
             }
+            */
 
             //if (gamepad1.right_trigger > 0.05) {
             //    transfer.reject();
@@ -291,10 +293,10 @@ public class CompetitionTeleOp extends LinearOpMode {
             telemetry.update();
 
             if (isPollen) {
-                TurretSubsystem.offsetDegrees = TurretSubsystem.offsetDegreesStatic;
+                //TurretSubsystem.offsetDegrees = TurretSubsystem.offsetDegreesStatic;
             }
             else {
-                TurretSubsystem.offsetDegrees = TurretSubsystem.offsetDegreesStatic - nectarTurretOffset;
+                //TurretSubsystem.offsetDegrees = TurretSubsystem.offsetDegreesStatic - nectarTurretOffset;
             }
 
             shooter.update(pinpoint.getPose(), pinpoint.getVelocityBetter());
