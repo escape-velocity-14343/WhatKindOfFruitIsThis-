@@ -7,7 +7,6 @@ import com.arcrobotics.ftclib.command.RunCommand;
 import com.arcrobotics.ftclib.command.WaitCommand;
 import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.flywheel.CounterrollerSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.flywheel.FlywheelSubsystem;
 
 import static dev.nextftc.units.Units.RotationsPerMinute;
@@ -29,15 +28,13 @@ public class SmartTransferCommand extends ParallelDeadlineGroup {
                         new ParallelDeadlineGroup(
                                 new WaitCommand(PULSE_INTERVAL_MS),
                                 new RunCommand(() -> {
-                                    if (shooter.rollerPotentialVelocity.isNear(shooter.rollers.getCurrentVelocity(),
-                                            RotationsPerMinute.of(CounterrollerSubsystem.toleranceRPM))
-                                            && shooter.state.flywheelAngVel.isNear(shooter.flywheel.getCurrentVelocity(),
+                                    if (shooter.state.flywheelAngVel.isNear(shooter.flywheel.getCurrentVelocity(),
                                             RotationsPerMinute.of(FlywheelSubsystem.toleranceRPM))) {
                                         transfer.transfer();
                                     } else {
                                         transfer.off();
                                     }
-                                }, shooter.rollers, shooter.flywheel, transfer)
+                                })
                         ).andThen(
                         new ParallelDeadlineGroup(
                                 new WaitCommand(PULSE_LENGTH_MS),

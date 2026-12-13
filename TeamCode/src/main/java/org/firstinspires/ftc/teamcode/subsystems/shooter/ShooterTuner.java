@@ -9,17 +9,15 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
 import org.firstinspires.ftc.teamcode.subsystems.pinpoint.PinpointSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.rail.RailSubsystem2;
+import org.firstinspires.ftc.teamcode.subsystems.shooter.rail.RailSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.transfer.TransferSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.flywheel.CounterrollerSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.flywheel.FlywheelBaseSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.flywheel.FlywheelSubsystem;
 
 import java.util.List;
 import java.util.Objects;
 
-import static dev.nextftc.units.Units.Degrees;
 import static dev.nextftc.units.Units.RotationsPerMinute;
 
 @Utility
@@ -28,14 +26,12 @@ import static dev.nextftc.units.Units.RotationsPerMinute;
 public class ShooterTuner extends LinearOpMode {
 
     public static double flywheelPowerOrRpm = 0.0;
-    public static double counterrollerPowerOrRpm = 0.0;
-    public static double hoodPos = 0.0;
     public static double turretDegrees = 0.0;
     public static ShooterSubsystem.ShooterElement element = ShooterSubsystem.ShooterElement.POLLEN;
     public static boolean enableIntakeTransfer = true;
     private IntakeSubsystem intake = null;
     private TransferSubsystem transfer = null;
-    public static boolean isPollen = false;
+    public static double railPos = 0.0;
 
     @Override
     public void runOpMode() {
@@ -50,16 +46,16 @@ public class ShooterTuner extends LinearOpMode {
 
         ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap, telemetry);
 
-        RailSubsystem2 rail = new RailSubsystem2(hardwareMap);
+        RailSubsystem rail = new RailSubsystem(hardwareMap);
 
-        PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
+        //PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
 
-        pinpoint.reset();
-        sleep(500);
+        //pinpoint.reset();
+        //sleep(500);
 
         if (enableIntakeTransfer) {
             intake = new IntakeSubsystem(hardwareMap);
-            transfer = new TransferSubsystem(hardwareMap, () -> isPollen);
+            transfer = new TransferSubsystem(hardwareMap, () -> element == ShooterSubsystem.ShooterElement.POLLEN);
         }
 
         waitForStart();
@@ -75,39 +71,36 @@ public class ShooterTuner extends LinearOpMode {
                 shooter.flywheel.setPower(flywheelPowerOrRpm);
             } else {
                 shooter.flywheel.setTargetVelocity(RotationsPerMinute.of(flywheelPowerOrRpm));
-            }
-
-            if (CounterrollerSubsystem.config.mode == FlywheelBaseSubsystem.FlywheelMode.POWER_ONLY) {
-                shooter.rollers.setPower(counterrollerPowerOrRpm);
-            } else {
-                shooter.rollers.setTargetVelocity(RotationsPerMinute.of(counterrollerPowerOrRpm));
+                telemetry.addData("flywheel", "ok");
             }
 
             if (enableIntakeTransfer) {
                 intake.on();
                 transfer.transfer();
+                transfer.setElement(element);
             } else if (!Objects.isNull(intake)) {
                 intake.off();
                 transfer.off();
             }
-
-            shooter.hood.setServo(hoodPos);
             shooter.turret.setDegrees(turretDegrees);
             //shooter.rail.set(element);
 
+            /*
             if (element == ShooterSubsystem.ShooterElement.POLLEN) {
                 rail.pollen();
             } else {
                 rail.nectar();
             }
+            */
+
+            rail.setPos(railPos);
 
             telemetry.addData("Flywheel RPM", shooter.flywheel.getCurrentVelocity().into(RotationsPerMinute));
             telemetry.addData("Target Flywheel RPM", flywheelPowerOrRpm);
 
-            telemetry.addData("Counterroller RPM", shooter.rollers.getCurrentVelocity().into(RotationsPerMinute));
-            telemetry.addData("Target Counterroller RPM", counterrollerPowerOrRpm);
+            //telemetry.addData("Pinpoint", pinpoint.getPose());
 
-            telemetry.addData("Pinpoint", pinpoint.getPose());
+            shooter.flywheel.periodic();
 
             telemetry.update();
         }

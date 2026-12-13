@@ -1,19 +1,19 @@
-package org.firstinspires.ftc.teamcode.subsystems.spool;
+package org.firstinspires.ftc.teamcode.subsystems.flowerRamp;
 
 import com.arcrobotics.ftclib.command.CommandBase;
 
 public class RaiseRampCommand extends CommandBase {
-    RampSpoolSubsystem rampSpoolSubsystem;
+    FlowerRampSubsystem flowerRampSubsystem;
 
-    public RaiseRampCommand(RampSpoolSubsystem rampSpool) {
-        this.rampSpoolSubsystem = rampSpool;
+    public RaiseRampCommand(FlowerRampSubsystem rampSpool) {
+        this.flowerRampSubsystem = rampSpool;
 
         addRequirements(rampSpool);
     }
 
     @Override
     public void initialize() {
-        rampSpoolSubsystem.raise();
+        flowerRampSubsystem.raise();
     }
 
     @Override

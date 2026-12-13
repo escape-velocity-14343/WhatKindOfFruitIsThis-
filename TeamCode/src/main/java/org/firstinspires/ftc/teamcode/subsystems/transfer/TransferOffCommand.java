@@ -16,6 +16,7 @@ public class TransferOffCommand extends CommandBase {
     public void initialize(){
         transferSubsystem.off();
         intakeSubsystem.on();
+        transferSubsystem.nectar();
     }
     @Override
     public boolean isFinished(){return true;}

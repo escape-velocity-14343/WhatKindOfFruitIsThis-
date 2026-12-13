@@ -23,7 +23,6 @@ public class IntakeSubsystem extends SubsystemBase {
     private PivotState pivotState = PivotState.UP;
 
     private final DcMotorEx intakeMotor;
-    private Servo intakePivot;
     public IntakeSubsystem(HardwareMap hardwareMap) {
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intakeMotor");
 //        intakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);

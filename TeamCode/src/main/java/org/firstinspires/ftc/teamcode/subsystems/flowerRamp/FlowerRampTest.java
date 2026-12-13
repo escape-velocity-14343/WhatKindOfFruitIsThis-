@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.subsystems.spool;
+package org.firstinspires.ftc.teamcode.subsystems.flowerRamp;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
@@ -7,17 +7,17 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 @Config
 @TeleOp
-public class SpoolTest extends LinearOpMode{
-    public static double spoolPos = 0.5;
+public class FlowerRampTest extends LinearOpMode{
+    public static double rampPos = 0.5;
 
     public void runOpMode() throws InterruptedException {
-        RampSpoolSubsystem rampSpool = new RampSpoolSubsystem(hardwareMap);
+        FlowerRampSubsystem rampSpool = new FlowerRampSubsystem(hardwareMap);
 
         waitForStart();
         while (opModeIsActive()) {
             telemetry.addData("spool position", rampSpool.getPos());
 
-            rampSpool.setPos(spoolPos);
+            rampSpool.setPos(rampPos);
             telemetry.update();
         }
     }
