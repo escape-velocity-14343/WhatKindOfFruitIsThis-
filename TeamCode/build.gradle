@@ -23,6 +23,24 @@ android {
     packagingOptions {
         jniLibs.useLegacyPackaging true
     }
+
+    androidResources {
+        // ONNX models are already compressed internally; keep them mapped from the APK so
+        // OrtEnvironment can load them directly.
+        noCompress += 'onnx'
+        // TFLite models are memory-mapped straight out of the APK, which needs an
+        // uncompressed asset (AssetManager.openFd only works on stored entries).
+        noCompress += 'tflite'
+    }
+}
+
+// Keep Kotlin bytecode on the same target as the Java sources in build.common.gradle.
+// Without this, a JDK newer than 21 makes the Kotlin task default to its own JVM target
+// and Gradle fails with "Inconsistent JVM Target Compatibility".
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
+    }
 }
 
 repositories {
@@ -44,4 +62,10 @@ dependencies {
     implementation 'gay.zharel.fateweaver:ftc:0.5.0'
     implementation 'dev.nextftc.v2:control:0.2.1'
     implementation 'org.ftclib.ftclib:core:2.1.1'
+
+    // ONNX Runtime for running RF-DETR (and other) exported models on the robot.
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.20.0'
+
+    // TensorFlow Lite for running YOLO / TFLite exported models on the robot.
+    implementation 'org.tensorflow:tensorflow-lite:2.16.1'
 }
