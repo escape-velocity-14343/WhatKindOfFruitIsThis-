@@ -22,6 +22,7 @@
             <Servo name="flowerServo" port="2"/>
         </LynxModule>
     </LynxUsbDevice>
+    <Webcam name="intakeCam" serialNumber="VendorProduct:vendor=0x0c45|product=0x64ab|connection=" />
 </Robot>
 
 <!--v2: -->

@@ -17,10 +17,11 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.ArrayList;
 
-import gay.zharel.fateweaver.telemetry.Fate;
 
 @Config
 public class ApriltagSubsystem extends CameraBaseSubsystem {
+    // BIOBUZZ (DECODE) AprilTags are mounted on the moving HIVE. Detections/poses here are
+    // camera-to-tag measurements useful for aiming and logging, NOT absolute field localization.
     private final AprilTagProcessor aprilTagProcessor = new AprilTagProcessor.Builder()
             .setDrawAxes(true)
             .setDrawCubeProjection(true)
@@ -73,9 +74,10 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
     public void periodic() {
         super.periodic();
         ArrayList<AprilTagDetection> detections = aprilTagProcessor.getDetections();
-        Fate.log(getFateLogName() + "/Detections", detections == null ? 0 : detections.size());
+        poses.clear();
 
-        telemetry.addData("num detections", detections == null ? 0 : detections.size());
+        int numDetections = detections == null ? 0 : detections.size();
+        telemetry.addData("num detections", numDetections);
         //telemetry.addData("counter", counter);
         //counter++;
 
@@ -85,27 +87,36 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
         String blueScoring = "NA";
 
         double closestRange = 100.0;
-        int closestRangeIndex = 0;
+        int closestRangeIndex = -1;
 
-        int numDetections = detections.size();
         for (int i = 0; i < numDetections; i++) {
             AprilTagDetection detection = detections.get(i);
+            if (detection == null) continue;
+
+            // Convert every detection that has a usable pose into a tag-relative Pose2d.
+            if (detection.ftcPose != null && detection.distanceUnit != null) {
+                poses.add(convertApriltagPoseToPose2d(detection));
+            }
 
             //telemetry.addData("is it a cluster?", detection instanceof AprilTagClusterDetection);
 
-            double range = detection.ftcPose.range;
-            if (closestRange > range) {
-                closestRange = range;
-                closestRangeIndex = i;
+            if (detection.ftcPose != null) {
+                double range = detection.ftcPose.range;
+                if (closestRangeIndex < 0 || range < closestRange) {
+                    closestRange = range;
+                    closestRangeIndex = i;
+                }
             }
         }
 
-        if (numDetections != 0) {
+        if (closestRangeIndex >= 0) {
             AprilTagDetection detection = detections.get(closestRangeIndex);
             // Tip detection
-            if (detection instanceof AprilTagClusterDetection) {
+            if (detection instanceof AprilTagClusterDetection && detection.ftcPose != null) {
                 AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
-                String name = cluster.metadata.name.toUpperCase();
+                String name = (cluster.metadata != null && cluster.metadata.name != null)
+                        ? cluster.metadata.name.toUpperCase()
+                        : "";
                 double pitch = detection.ftcPose.pitch;
 
                 if (name.equals("RED AUDIENCE")) {
@@ -136,10 +147,10 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
             }
         }
 
-        if (team.equals("RED")) {
+        if ("RED".equals(team)) {
             myHiveState = redHiveState;
         }
-        else if (team.equals("BLUE")) {
+        else if ("BLUE".equals(team)) {
             myHiveState = blueHiveState;
         }
 
@@ -149,7 +160,32 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
         //telemetry.addData("blueScoring_", blueScoring);
     }
 
+    /**
+     * Converts an AprilTag detection's ftcPose to a Pose2d (x/y in inches, rotation = yaw).
+     * This is a tag-relative camera measurement, not an absolute field pose (BIOBUZZ HIVE tags move).
+     */
+    public VisionPortal getVisionPortal() {
+        return visionPortal;
+    }
+
+    public AprilTagProcessor getAprilTagProcessor() {
+        return aprilTagProcessor;
+    }
+
+    /** Latest detections from the AprilTag processor (may be empty, never null per SDK contract but guarded). */
+    public ArrayList<AprilTagDetection> getDetections() {
+        ArrayList<AprilTagDetection> detections = aprilTagProcessor.getDetections();
+        return detections == null ? new ArrayList<>() : detections;
+    }
+
+    /**
+     * Converts an AprilTag detection's ftcPose to a Pose2d (x/y in inches, rotation = yaw).
+     * This is a tag-relative camera measurement, not an absolute field pose (BIOBUZZ HIVE tags move).
+     */
     public static Pose2d convertApriltagPoseToPose2d(AprilTagDetection detection) {
+        if (detection == null || detection.ftcPose == null || detection.distanceUnit == null) {
+            return new Pose2d();
+        }
         return new Pose2d(detection.distanceUnit.toInches(detection.ftcPose.x),
                 detection.distanceUnit.toInches(detection.ftcPose.y),
                 new Rotation2d(detection.ftcPose.yaw));

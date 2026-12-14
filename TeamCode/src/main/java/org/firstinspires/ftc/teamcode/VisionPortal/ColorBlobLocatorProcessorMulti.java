@@ -57,7 +57,9 @@ public class ColorBlobLocatorProcessorMulti extends ColorBlobLocatorProcessor im
     private volatile BlobSort sort;
 
     private volatile ArrayList<Blob> userBlobs = new ArrayList<>();
-    private ArrayList<ColorRange> colors = new ArrayList<>();
+    // Replaced wholesale (never mutated after publication) so the vision
+    // thread can iterate a snapshot while dashboard tuning swaps ranges.
+    private volatile ArrayList<ColorRange> colors = new ArrayList<>();
     private Mat temp = new Mat();
 
     private Circle circle = new Circle(0, 0, 0);
@@ -122,12 +124,13 @@ public class ColorBlobLocatorProcessorMulti extends ColorBlobLocatorProcessor im
         //timer.reset();
         Imgproc.cvtColor(roiMat_userColorSpace, roiMat_userColorSpace, Imgproc.COLOR_RGB2HSV);
         //Log.i("cv test", "time to convert color: " + timer.milliseconds());
-        if (colors.isEmpty())
+        ArrayList<ColorRange> currentColors = colors;
+        if (currentColors.isEmpty())
             Core.inRange(roiMat_userColorSpace, colorRange.min, colorRange.max, mask);
         else {
             mask = new Mat();
             boolean first = true;
-            for (ColorRange color : colors) {
+            for (ColorRange color : currentColors) {
                 //Log.i("cv test", "color: " + color.toString());
                 if (first) {
                     Core.inRange(roiMat_userColorSpace, color.min, color.max, mask);
@@ -225,8 +228,13 @@ public class ColorBlobLocatorProcessorMulti extends ColorBlobLocatorProcessor im
         if (blobs.isEmpty()) {
             return;
         }
-        if (circle != null)
-            canvas.drawCircle(circle.getX() * scaleBmpPxToCanvasPx, circle.getY() * scaleBmpPxToCanvasPx, circle.getRadius() * scaleBmpPxToCanvasPx, contourPaint);
+        for (Blob b: blobs) {
+            Circle c = b.getCircle();
+            canvas.drawCircle(c.getX() * scaleBmpPxToCanvasPx, c.getY() * scaleBmpPxToCanvasPx, c.getRadius() * scaleBmpPxToCanvasPx, contourPaint);
+
+        }
+        //if (circle != null)
+          //  canvas.drawCircle(circle.getX() * scaleBmpPxToCanvasPx, circle.getY() * scaleBmpPxToCanvasPx, circle.getRadius() * scaleBmpPxToCanvasPx, contourPaint);
     }
 
 
@@ -280,12 +288,21 @@ public class ColorBlobLocatorProcessorMulti extends ColorBlobLocatorProcessor im
     }
 
     public void addColors(ColorRange... colorRanges) {
-        Collections.addAll(colors, colorRanges);
+        ArrayList<ColorRange> updated = new ArrayList<>(colors);
+        Collections.addAll(updated, colorRanges);
+        colors = updated;
     }
     public void addColor(ColorRange color) {
         Log.i("cv test", "adding color: " + color.toString());
-        colors.add(color);
+        ArrayList<ColorRange> updated = new ArrayList<>(colors);
+        updated.add(color);
+        colors = updated;
         Log.i("cv test", "total colors: " + colors.size());
+    }
+
+    /** Replaces all ranges atomically; safe to call from the op-mode thread while frames process. */
+    public void setColors(List<ColorRange> newColors) {
+        colors = new ArrayList<>(newColors);
     }
 
     @Override

@@ -6,7 +6,6 @@ import com.qualcomm.hardware.sparkfun.SparkFunOTOS;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
-import org.firstinspires.ftc.teamcode.subsystems.LoggingConstants;
 import org.firstinspires.ftc.teamcode.subsystems.drive.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.pinpoint.PinpointSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.vision.VisionSubsystem;
@@ -17,7 +16,6 @@ import org.firstinspires.ftc.vision.VisionPortal;
 import dev.nextftc.linalg.Matrix;
 import dev.nextftc.linalg.N1;
 import dev.nextftc.linalg.N3;
-import gay.zharel.fateweaver.telemetry.Fate;
 
 @Utility
 public class ApriltagTuner extends LinearOpMode {
@@ -68,9 +66,7 @@ public class ApriltagTuner extends LinearOpMode {
             mecanum.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
 
             telemetry.addData("Pinpoint pose", pinpoint.getPose());
-            Fate.log("Pinpoint/Pose", pinpoint.getPose(), LoggingConstants.poseSchema);
             telemetry.addData("Estimator pose", estimator.getEstimatedPosition());
-            Fate.log("Estimator/Pose", estimator.getEstimatedPosition(), LoggingConstants.poseSchema);
             telemetry.update();
         }
 

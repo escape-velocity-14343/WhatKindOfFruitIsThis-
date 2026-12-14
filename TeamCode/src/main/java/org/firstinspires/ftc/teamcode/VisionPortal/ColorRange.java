@@ -36,6 +36,9 @@ package org.firstinspires.ftc.teamcode.VisionPortal;
 import org.firstinspires.ftc.vision.opencv.ColorSpace;
 import org.opencv.core.Scalar;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * An {@link ColorRange represents a 3-channel minimum/maximum
  * range for a given color space}
@@ -95,5 +98,97 @@ public class ColorRange
         this.colorSpace = colorSpace;
         this.min = min;
         this.max = max;
+    }
+
+    public ColorSpace getColorSpace()
+    {
+        return colorSpace;
+    }
+
+    public Scalar getMin()
+    {
+        return min;
+    }
+
+    public Scalar getMax()
+    {
+        return max;
+    }
+
+    // -----------------------------------------------------------------------------
+    // HSV IN HUMAN UNITS (DEGREES / PERCENT)
+    // -----------------------------------------------------------------------------
+
+    /**
+     * Builds HSV range(s) from human-friendly units for dashboard tuning:
+     * hue in degrees (0-360 for both min and max) and saturation/value in
+     * percent (0-100). Internally converts to OpenCV's 8-bit HSV units
+     * (hue 0-179, saturation/value 0-255) used by {@code Core.inRange}.
+     *
+     * <p>If {@code minHueDeg > maxHueDeg} the range wraps through 360/0
+     * (e.g. red 350 -&gt; 10) and two ranges are returned; otherwise one.
+     */
+    public static List<ColorRange> hsvRanges(
+            double minHueDeg, double minSaturationPct, double minValuePct,
+            double maxHueDeg, double maxSaturationPct, double maxValuePct)
+    {
+        double minHue = normalizeHueDeg(minHueDeg);
+        double maxHue = clamp(maxHueDeg, 0, 360);
+        double minSat = percentToOpenCv(minSaturationPct);
+        double maxSat = percentToOpenCv(maxSaturationPct);
+        double minVal = percentToOpenCv(minValuePct);
+        double maxVal = percentToOpenCv(maxValuePct);
+
+        List<ColorRange> ranges = new ArrayList<>();
+        if (maxHue >= 360 || minHue <= maxHue)
+        {
+            ranges.add(new ColorRange(
+                    ColorSpace.HSV,
+                    new Scalar(hueDegToOpenCvMin(minHue), minSat, minVal),
+                    new Scalar(hueDegToOpenCvMax(maxHue), maxSat, maxVal)));
+        }
+        else
+        {
+            // Wrapped range, e.g. 350 -> 10 degrees: [350, 360] and [0, 10].
+            ranges.add(new ColorRange(
+                    ColorSpace.HSV,
+                    new Scalar(hueDegToOpenCvMin(minHue), minSat, minVal),
+                    new Scalar(179, maxSat, maxVal)));
+            ranges.add(new ColorRange(
+                    ColorSpace.HSV,
+                    new Scalar(0, minSat, minVal),
+                    new Scalar(hueDegToOpenCvMax(maxHue), maxSat, maxVal)));
+        }
+        return ranges;
+    }
+
+    private static double normalizeHueDeg(double hueDeg)
+    {
+        double normalized = hueDeg % 360;
+        return normalized < 0 ? normalized + 360 : normalized;
+    }
+
+    private static double hueDegToOpenCvMin(double normalizedHueDeg)
+    {
+        return clamp(normalizedHueDeg / 2.0, 0, 179);
+    }
+
+    private static double hueDegToOpenCvMax(double hueDeg)
+    {
+        if (hueDeg >= 360)
+        {
+            return 179;
+        }
+        return clamp(normalizeHueDeg(hueDeg) / 2.0, 0, 179);
+    }
+
+    private static double percentToOpenCv(double pct)
+    {
+        return clamp(pct, 0, 100) / 100.0 * 255.0;
+    }
+
+    private static double clamp(double value, double min, double max)
+    {
+        return Math.max(min, Math.min(max, value));
     }
 }

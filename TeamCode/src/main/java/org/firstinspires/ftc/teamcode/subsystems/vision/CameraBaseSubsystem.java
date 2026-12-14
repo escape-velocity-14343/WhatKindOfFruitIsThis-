@@ -4,7 +4,6 @@ import android.util.Log;
 import android.util.Size;
 import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import gay.zharel.fateweaver.telemetry.Fate;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
@@ -76,16 +75,16 @@ public abstract class CameraBaseSubsystem extends SubsystemBase {
         visionPortal = visionPortalBuilder.build();
     }
 
-    protected String getFateLogName() {
+    protected String getTelemetryPrefix() {
         return "Vision/" + config.subsystemName;
     }
 
     @Override
     public void periodic() {
-        Fate.log( getFateLogName() + "/FPS", visionPortal.getFps());
-        Fate.log(getFateLogName() + "/Status", visionPortal.getCameraState().toString());
-
         if (Objects.nonNull(visionPortal)) {
+            telemetry.addData(getTelemetryPrefix() + "/FPS", visionPortal.getFps());
+            telemetry.addData(getTelemetryPrefix() + "/Status", visionPortal.getCameraState().toString());
+
             if (lastLiveView != config.enableLiveView) {
                 setEnableLiveView(config.enableLiveView);
                 lastLiveView = config.enableLiveView;
@@ -102,7 +101,7 @@ public abstract class CameraBaseSubsystem extends SubsystemBase {
 
     protected void setProcessor(VisionProcessor processor, boolean enabled) {
         if (visionPortal == null) {
-            Fate.log(getFateLogName() + "/Warn", "Apriltag portal is null");
+            telemetry.addData(getTelemetryPrefix() + "/Warn", "Vision portal is null");
             return;
         }
         visionPortal.setProcessorEnabled(processor, enabled);
@@ -110,7 +109,7 @@ public abstract class CameraBaseSubsystem extends SubsystemBase {
 
     public void stopVisionStreaming() {
         if (visionPortal == null) {
-            Fate.log(getFateLogName() + "/Warn", "Apriltag portal is null");
+            telemetry.addData(getTelemetryPrefix() + "/Warn", "Vision portal is null");
             return;
         }
         visionPortal.stopStreaming();
@@ -118,7 +117,7 @@ public abstract class CameraBaseSubsystem extends SubsystemBase {
 
     public void resumeVisionStreaming() {
         if (visionPortal == null) {
-            Fate.log(getFateLogName() + "/Warn", "Apriltag portal is null");
+            telemetry.addData(getTelemetryPrefix() + "/Warn", "Vision portal is null");
             return;
         }
         visionPortal.resumeStreaming();

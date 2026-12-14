@@ -32,13 +32,13 @@ public class VisionSubsystem extends SubsystemBase {
 
         this.telemetry = telemetry;
 
-        aprilTag = new ApriltagSubsystem(hardwareMap, viewIds[0], telemetry, team);
-        //intakeCam = new IntakeCameraSubsystem(hardwareMap, viewIds[1], telemetry);
+        //aprilTag = new ApriltagSubsystem(hardwareMap, viewIds[0], telemetry, team);
+        intakeCam = new IntakeCameraSubsystem(hardwareMap, viewIds[0], telemetry);
         //transferCam = new TransferCameraSubsystem(hardwareMap, viewIds[2], telemetry);
     }
 
     public void waitForStartStreaming() {
-        while (aprilTag.visionPortal.getCameraState() != VisionPortal.CameraState.STREAMING) {
+        while (intakeCam.visionPortal.getCameraState() != VisionPortal.CameraState.STREAMING) {
             telemetry.addLine("My name is Quincy and I love food.");
             telemetry.update();
         }
@@ -47,8 +47,8 @@ public class VisionSubsystem extends SubsystemBase {
     public void waitForSetExposures() {
         waitForStartStreaming();
 
-        aprilTag.waitForSetExposure(SHOOTER_EXPOSURE_US, VISION_EXPOSURE_TIMEOUT_MS, VISION_EXPOSURE_MAX_ATTEMPTS);
-        //intakeCam.waitForSetExposure(INTAKE_EXPOSURE_US, VISION_EXPOSURE_TIMEOUT_MS, VISION_EXPOSURE_MAX_ATTEMPTS);
+        //aprilTag.waitForSetExposure(SHOOTER_EXPOSURE_US, VISION_EXPOSURE_TIMEOUT_MS, VISION_EXPOSURE_MAX_ATTEMPTS);
+        intakeCam.waitForSetExposure(INTAKE_EXPOSURE_US, VISION_EXPOSURE_TIMEOUT_MS, VISION_EXPOSURE_MAX_ATTEMPTS);
         //transferCam.waitForSetExposure(TRANSFER_EXPOSURE_US, VISION_EXPOSURE_TIMEOUT_MS, VISION_EXPOSURE_MAX_ATTEMPTS);
     }
 

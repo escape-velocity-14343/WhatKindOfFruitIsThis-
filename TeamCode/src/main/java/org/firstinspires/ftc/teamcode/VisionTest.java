@@ -42,12 +42,16 @@ import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
 import org.firstinspires.ftc.teamcode.VisionPortal.ColorBlobLocatorProcessorMulti;
 import org.firstinspires.ftc.teamcode.VisionPortal.ColorRange;
+import org.firstinspires.ftc.teamcode.subsystems.vision.intake.IntakeCameraSubsystem;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import org.firstinspires.ftc.vision.opencv.ColorBlobLocatorProcessor;
+import org.firstinspires.ftc.vision.opencv.ColorBlobLocatorProcessor.Blob;
 import org.firstinspires.ftc.vision.opencv.ColorSpace;
 import org.opencv.core.Scalar;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -64,6 +68,7 @@ public class VisionTest extends LinearOpMode
     AprilTagProcessor aprilTagProcessor1;
     ColorBlobLocatorProcessorMulti intakeProcesor;
     ColorBlobLocatorProcessorMulti transferProcessor;
+    private double[] lastIntakeTunables = null;
 
     @Override
     public void runOpMode() throws InterruptedException
@@ -101,8 +106,10 @@ public class VisionTest extends LinearOpMode
                 Color.rgb(255, 255, 255),
                 Color.rgb(3, 227, 252)
         );
-        intakeProcesor.addColor(new ColorRange(ColorSpace.HSV, new Scalar(50, 50, 40), new Scalar(95, 255, 255)));
-        intakeProcesor.addColor(new ColorRange(ColorSpace.HSV, new Scalar(126, 50, 50), new Scalar(161, 255, 255)));
+        // Intake ranges come from the FTC Dashboard tunables on IntakeCameraSubsystem
+        // (hue 0-360 deg, saturation/value 0-100%).
+        intakeProcesor.setColors(IntakeCameraSubsystem.buildColorRanges());
+        lastIntakeTunables = IntakeCameraSubsystem.tunableValues();
         intakeProcesor.addFilter(new ColorBlobLocatorProcessor.BlobFilter(ColorBlobLocatorProcessor.BlobCriteria.BY_CONTOUR_AREA, 500, 1000000));
 
 
@@ -169,6 +176,26 @@ public class VisionTest extends LinearOpMode
             telemetry.addData("AprilTag FPS", portal1.getFps());
             telemetry.addData("Intake FPS", portal2.getFps());
             telemetry.addData("Transfer FPS", portal3.getFps());
+
+            // Re-apply intake color ranges live when dashboard tunables change.
+            double[] intakeTunables = IntakeCameraSubsystem.tunableValues();
+            if (!Arrays.equals(intakeTunables, lastIntakeTunables)) {
+                intakeProcesor.setColors(IntakeCameraSubsystem.buildColorRanges());
+                lastIntakeTunables = intakeTunables;
+            }
+
+            // Intake blob logging (blobs are sorted by contour area, descending).
+            List<Blob> intakeBlobs = intakeProcesor.getBlobs();
+            telemetry.addData("Intake blobs", intakeBlobs.size());
+            if (!intakeBlobs.isEmpty()) {
+                Blob largestIntakeBlob = intakeBlobs.get(0);
+                telemetry.addData("Intake largest blob area", largestIntakeBlob.getContourArea());
+                telemetry.addData("Intake largest blob center",
+                        "%d, %d",
+                        Math.round(largestIntakeBlob.getCircle().getX()),
+                        Math.round(largestIntakeBlob.getCircle().getY()));
+                telemetry.addData("Intake largest blob radius", Math.round(largestIntakeBlob.getCircle().getRadius()));
+            }
             telemetry.addData("Loop Time (ms)", elapsedTime.milliseconds());
             if (gamepad1.dpad_up) {
                 portal1.stopLiveView();
