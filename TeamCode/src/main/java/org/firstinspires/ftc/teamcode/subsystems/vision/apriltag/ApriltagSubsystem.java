@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.subsystems.LoggingConstants;
+import org.firstinspires.ftc.teamcode.subsystems.pinpoint.PinpointSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.vision.CameraBaseSubsystem;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
@@ -48,12 +49,13 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
 
     public String team;
     public boolean myHiveState;
+    PinpointSubsystem pinpointSubsystem;
 
     private int counter = 0;
 
     public ArrayList<Pose2d> poses = new ArrayList<>();
 
-    public ApriltagSubsystem(HardwareMap hardwareMap, int viewId, Telemetry telemetry, String team) {
+    public ApriltagSubsystem(HardwareMap hardwareMap, int viewId, Telemetry telemetry, String team, PinpointSubsystem pinpointSubsystem) {
         super(hardwareMap, viewId, telemetry, config);
 
         this.team = team;
@@ -67,6 +69,7 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
         aprilTagProcessor.setDecimation(2.0f);
 
         buildVisionPortal(aprilTagProcessor);
+        this.pinpointSubsystem = pinpointSubsystem;
     }
 
     @Override
@@ -125,6 +128,10 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
                     if (yaw < 35.0) {
                         redHiveState = false;
                     } else redHiveState = true;
+                } else if (pinpointSubsystem.getPose().getY() < 0){
+                    redHiveState = false;
+                } else if (pinpointSubsystem.getPose().getY() > 0){
+                    redHiveState = true;
                 } else if (name.equals("BLUE AUDIENCE")) {
                     blueAudience = "" + pitch;
                     if (yaw < 35.0) {
@@ -137,6 +144,10 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
                     } else {
                         blueHiveState = false;
                     }
+                } else if (pinpointSubsystem.getPose().getY() < 0){
+                     blueHiveState = false;
+                } else if (pinpointSubsystem.getPose().getY() > 0){
+                    blueHiveState = true;
                 }
             }
         }

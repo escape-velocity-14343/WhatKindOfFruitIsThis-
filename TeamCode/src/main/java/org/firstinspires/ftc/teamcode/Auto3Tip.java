@@ -52,14 +52,14 @@ public class Auto3Tip extends LinearOpMode {
         RailSubsystem rail = new RailSubsystem(hardwareMap);
         TransferSubsystem transfer = new TransferSubsystem(hardwareMap, rail::getIsPollen);
         PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
-        FlowerRampSubsystem spool = new FlowerRampSubsystem(hardwareMap);
+        FlowerRampSubsystem ramp = new FlowerRampSubsystem(hardwareMap);
         VisionSubsystem visionSubsystem = new VisionSubsystem(hardwareMap, pinpoint, telemetry, "RED");
         //visionSubsystem.aprilTag.stopVisionStreaming();
 
         shooter.setPollenSupplier(rail::getIsPollen);
         drive = new MecanumDriveSubsystem(hardwareMap, () -> pinpoint.getHeading().getRadians());
         toPoint = new DefaultGoToPointCommand(drive, pinpoint, new Pose2d(-15, -64, Rotation2d.fromDegrees(90)));
-        spool.raise();
+        ramp.raise();
         rail.pollen();
         shooter.turret.setDegrees(0);
 
@@ -80,280 +80,73 @@ public class Auto3Tip extends LinearOpMode {
         CommandScheduler.getInstance().schedule(
                 new SequentialCommandGroup(
                         new WaitCommand(0).andThen(
-                        //new WaitCommand(1000),
-                        //new InstantCommand(() -> intake.setPower(intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
-                        new WaitCommand(2000),
+                        new WaitCommand(2000).alongWith(new InstantCommand(() -> toPoint.maxTranslationPower = 0.6)),
                         new InstantCommand(() -> transfer.setPower(1)),
                                 new InstantCommand(() -> intake.setPower(1)),
-                        //new SmartTransferCommand(shooter, transfer, intake, 2000),
-                        //new TransferOnCommand(transfer, intake),
-                        new WaitCommand(3000),
-                        //        new InstantCommand(() -> transfer.setPower(-1)),
-                        //        new InstantCommand(() -> intake.setPower(-1)),
-                        //new WaitCommand(1000),
-                        //new transfer
-                        //new Transf
-                        //new InstantCommand(()->transfer.transfer()).alongWith(new InstantCommand(()->intake.setPower(1))).alongWith(new WaitCommand(4000)),
-                        new TransferOffCommand(transfer, intake).alongWith(
-                                new InstantCommand(() -> toPoint.maxTranslationPower = 0.6)),
+                        new WaitCommand(2000),
+                        new TransferOffCommand(transfer, intake),
 
-                        //new GoToPointWithDefaultCommand(new Pose2d(-30, -64, Rotation2d.fromDegrees(180)), toPoint, 3.0, 10.0),
-                        //new WaitCommand(300),
                         new GoToPointWithDefaultCommand(new Pose2d(-59, -64, Rotation2d.fromDegrees(180)), toPoint, 3.0, 10.0),
-                        new WaitCommand(500),
-                        //new GoToPointWithDefaultCommand(new Pose2d(-45, 30, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
-                        //new GoToPointWithDefaultCommand(new Pose2d(-30, 50, Rotation2d.fromDegrees(90)), toPoint),
+                        new WaitCommand(1500),
+
                         new ConditionalCommand(
-                                new GoToPointWithDefaultCommand(new Pose2d(-15, -64, Rotation2d.fromDegrees(180)), toPoint, 3.0, 10.0),
+                                new GoToPointWithDefaultCommand(new Pose2d(-15, -64, Rotation2d.fromDegrees(90)), toPoint, 3.0, 10.0),
                                 new SequentialCommandGroup(
-                                        new GoToPointWithDefaultCommand(new Pose2d(-42, -22, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
+                                        new GoToPointWithDefaultCommand(new Pose2d(-42, -22, Rotation2d.fromDegrees(-90)), toPoint, 3, 10),
                                         new GoToPointWithDefaultCommand(new Pose2d(-37, 56, Rotation2d.fromDegrees(-90)), toPoint)
                                 ),
                                 ()->visionSubsystem.aprilTag.myHiveState),
 
-                        //new WaitCommand(500),
-                        //new SmartTransferCommand(shooter, transfer, intake, 2000),
-                        ////new TransferOnCommand(transfer, intake),
-                        //new InstantCommand(() -> intake.setPower(intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
-                        new InstantCommand(()->intake.setPower(1)), // intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
+                        new ConditionalCommand(
+                                new WaitCommand(0),
+                                new SequentialCommandGroup(
+                                        new GoToPointWithDefaultCommand(new Pose2d(-8, -13, Rotation2d.fromDegrees(-90)), toPoint, 3.0, 10.0),
+                                        new GoToPointWithDefaultCommand(new Pose2d(-6, 13, Rotation2d.fromDegrees(-90)), toPoint, 3.0, 10.0),
+
+                                        new GoToPointWithDefaultCommand(new Pose2d(-21, 45, Rotation2d.fromDegrees(-90)), toPoint, 3, 10)
+                                ),
+                                ()->visionSubsystem.aprilTag.myHiveState),
+
+                        new WaitCommand(2000),
+                        new InstantCommand(()->intake.setPower(1)),
                         new InstantCommand(() -> transfer.setPower(1)),
-                        new WaitCommand(5000),
-                        new TransferOffCommand(transfer, intake))
-/*
-                        new GoToPointWithDefaultCommand(new Pose2d(-45, 30, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
-                        new GoToPointWithDefaultCommand(new Pose2d(-42, -26, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
-                        new LowerRampCommand(spool),
-                        new WaitCommand(1000),
-                        new GoToPointWithDefaultCommand(new Pose2d(-60, -26, Rotation2d.fromDegrees(180)), toPoint, 3.0, 10.0),
-                        new WaitCommand(3000),
-                        new GoToPointWithDefaultCommand(new Pose2d(-42, -22, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
-                        new RaiseRampCommand(spool),
-
-                        new GoToPointWithDefaultCommand(new Pose2d(-37, 56, Rotation2d.fromDegrees(-90)), toPoint),
-
-                        new WaitCommand(500),
-
- */
-                        //new SmartTransferCommand(shooter, transfer, intake, 2000),
-                        //new TransferOnCommand(transfer, intake),
-                        //new InstantCommand(() -> intake.setPower(intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
-                        /*
-                                new InstantCommand(()->intake.setPower(1)), //intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
-                        new InstantCommand(() -> transfer.setPower(1)),
-                        new WaitCommand(5000),
+                        new WaitCommand(2000),
                         new TransferOffCommand(transfer, intake),
-                        new WaitCommand(500),
 
-                        new GoToPointWithDefaultCommand(new Pose2d(-18, 45, Rotation2d.fromDegrees(90)), toPoint),
-                        new LowerRampCommand(spool),
-                        new GoToPointWithDefaultCommand(new Pose2d(-18, 52, Rotation2d.fromDegrees(90)), toPoint),
-                        new WaitCommand(3000),
-                        new GoToPointWithDefaultCommand(new Pose2d(-18, 45, Rotation2d.fromDegrees(-90)), toPoint),
-                        new WaitCommand(1000),
-                        new RaiseRampCommand(spool),
+                        new ConditionalCommand(
+                                new SequentialCommandGroup(
+                                        new GoToPointWithDefaultCommand(new Pose2d(-42, -26, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
+                                        new LowerRampCommand(ramp),
+                                        new WaitCommand(500),
 
-                        new WaitCommand(500),
-                        */
-                        //new SmartTransferCommand(shooter, transfer, intake, 2000),
-                        //new TransferOnCommand(transfer, intake),
-                        //new InstantCommand(() -> intake.setPower(intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
-                        /*
-                                new InstantCommand(()->intake.setPower(1)), //intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
+                                        new GoToPointWithDefaultCommand(new Pose2d(-53, -26, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
+                                        new WaitCommand(1000),
+
+                                        new GoToPointWithDefaultCommand(new Pose2d(-42, -26, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
+                                        new RaiseRampCommand(ramp),
+                                        new WaitCommand(500),
+
+                                        new GoToPointWithDefaultCommand(new Pose2d(-15, -64, Rotation2d.fromDegrees(180)), toPoint, 3.0, 10.0)
+                                ),
+                                new SequentialCommandGroup(
+                                        new GoToPointWithDefaultCommand(new Pose2d(-8, -13, Rotation2d.fromDegrees(90)), toPoint, 3.0, 10.0),
+                                        new GoToPointWithDefaultCommand(new Pose2d(-6, 13, Rotation2d.fromDegrees(90)), toPoint, 3.0, 10.0),
+                                        new GoToPointWithDefaultCommand(new Pose2d(-21, 50, Rotation2d.fromDegrees(90)), toPoint, 3, 10),
+
+                                        new GoToPointWithDefaultCommand(new Pose2d(-21, 55, Rotation2d.fromDegrees(90)), toPoint),
+                                        new LowerRampCommand(ramp),
+                                        new WaitCommand(500),
+
+                                        new GoToPointWithDefaultCommand(new Pose2d(-21, 50, Rotation2d.fromDegrees(90)), toPoint, 3, 10)
+                                        ),
+                                ()->visionSubsystem.aprilTag.myHiveState),
+
+                        new WaitCommand(1500),
+                        new InstantCommand(()->intake.setPower(1)),
                         new InstantCommand(() -> transfer.setPower(1)),
-                        new WaitCommand(5000),
-                        new TransferOffCommand(transfer, intake)).withTimeout(28000),
-                        new GoToPointWithDefaultCommand(new Pose2d(-61, 25, Rotation2d.fromDegrees(-90)), toPoint, 1.0, 5.0)
-                        */
-                        ));
-                        //new ConditionalCommand(
-                        //        new SequentialCommandGroup(
-                        //                new GoToPointWithDefaultCommand(new Pose2d(-32.3, -62.8, Rotation2d.fromDegrees(180)), toPoint, 3.0, 10.0),
-                        //
-                        //                new RollersOnCommand(shooter),
-                        //                new WaitCommand(100),
-                        //                new WaitCommand(1000),
-                        //                //new SmartTransferCommand(shooter, transfer, intake, 2000),
-                        ////                new TransferOnCommand(transfer, intake),
-                        //                new WaitCommand(2000),
-                        //                new RollersOffCommand(shooter),
-                        //
-                        //                new InstantCommand(() -> PositionConstants.rightGoalIsUp = aprilTagDetection.redHiveState).withTimeout(500),
-                        //                new ConditionalCommand(
-                        //                        new SequentialCommandGroup(
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-44.5, -24.5, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
-                        //                                new LowerRampCommand(spool),
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-58.0, -23.5, Rotation2d.fromDegrees(180)), toPoint, 3.0, 10.0).withTimeout(1000),
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-44.5, -24.5, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
-                        //                                new RaiseRampCommand(spool),
-                        //
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-32.3, -62.8, Rotation2d.fromDegrees(180)), toPoint, 3.0, 10.0),
-                        //                                new WaitCommand(1000),
-                        //                                //new SmartTransferCommand(shooter, transfer, intake, 2000),
-                        //                                new TransferOnCommand(transfer, intake),
-                        //                                new WaitCommand(1000),
-                        //                                new RollersOffCommand(shooter),
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-61, 19, Rotation2d.fromDegrees(-90)), toPoint, 1.0, 5.0)
-                        //                                ),
-                        //                        new SequentialCommandGroup(
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-44.5, -24.5, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
-                        //                                new LowerRampCommand(spool),
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-58.0, -23.5, Rotation2d.fromDegrees(180)), toPoint, 3.0, 10.0).withTimeout(1000),
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-44.5, -24.5, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
-                        //                                new RaiseRampCommand(spool),
-                        //
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-45, 48.0, Rotation2d.fromDegrees(-90)), toPoint, 3.0, 10.0).withTimeout(1000),
-                        //                                new RollersOnCommand(shooter),
-                        //                                new WaitCommand(500),
-                        //                                //new SmartTransferCommand(shooter, transfer, intake, 2000),
-                        //                                new TransferOnCommand(transfer, intake),
-                        //                                new WaitCommand(1000),
-                        //                                new RollersOffCommand(shooter),
-                        //
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-24, 48.0, Rotation2d.fromDegrees(90)), toPoint, 3.0, 5.0),
-                        //                                new LowerRampCommand(spool),
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-24, 65, Rotation2d.fromDegrees(90)), toPoint, 1.0, 5.0)
-                        //                                        .withTimeout(2000),
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-24, 48.0, Rotation2d.fromDegrees(90)), toPoint, 3.0, 5.0),
-                        //                                new RaiseRampCommand(spool),
-                        //
-                        //                                new RollersOnCommand(shooter),
-                        //                                new WaitCommand(500),
-                        //                                //new SmartTransferCommand(shooter, transfer, intake, 2000),
-                        //                                new TransferOnCommand(transfer, intake),
-                        //                                new WaitCommand(1000),
-                        //                                new RollersOffCommand(shooter),
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-61, 19, Rotation2d.fromDegrees(-90)), toPoint, 1.0, 5.0)
-                        //
-                        //                        ),
-                        //                        () -> PositionConstants.rightGoalIsUp
-                        //                )
-                        //                ),
-                        //        new SequentialCommandGroup(
-                        //                new GoToPointWithDefaultCommand(new Pose2d(-44.5, -24.5, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
-                        //                new GoToPointWithDefaultCommand(new Pose2d(-45, 48.0, Rotation2d.fromDegrees(-90)), toPoint, 3.0, 10.0).withTimeout(1000),
-                        //                new RollersOnCommand(shooter),
-                        //                new WaitCommand(500),
-                        //                //new SmartTransferCommand(shooter, transfer, intake, 2000),
-                        //                new TransferOnCommand(transfer, intake),
-                        //                new WaitCommand(1000),
-                        //                new RollersOffCommand(shooter),
-                        //
-                        //                new GoToPointWithDefaultCommand(new Pose2d(-24, 48.0, Rotation2d.fromDegrees(90)), toPoint, 3.0, 5.0),
-                        //                new LowerRampCommand(spool),
-                        //                new GoToPointWithDefaultCommand(new Pose2d(-24, 65, Rotation2d.fromDegrees(90)), toPoint, 1.0, 5.0)
-                        //                        .withTimeout(2000),
-                        //                new GoToPointWithDefaultCommand(new Pose2d(-24, 48.0, Rotation2d.fromDegrees(90)), toPoint, 3.0, 5.0),
-                        //                new RaiseRampCommand(spool),
-                        //
-                        //                new RollersOnCommand(shooter),
-                        //                new WaitCommand(500),
-                        //                //new SmartTransferCommand(shooter, transfer, intake, 2000),
-                        //                new TransferOnCommand(transfer, intake),
-                        //                new WaitCommand(1000),
-                        //                new RollersOffCommand(shooter),
-                        //                new WaitCommand(1000),
-                        //
-                        //                new InstantCommand(() -> PositionConstants.rightGoalIsUp = aprilTagDetection.redHiveState),
-                        //                new ConditionalCommand(
-                        //                        new SequentialCommandGroup(
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-44.5, -24.5, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
-                        //                                new LowerRampCommand(spool),
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-58.0, -23.5, Rotation2d.fromDegrees(180)), toPoint, 3.0, 10.0).withTimeout(1000),
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-44.5, -24.5, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
-                        //                                new RaiseRampCommand(spool),
-                        //
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-32.3, -64.8, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
-                        //                                new RollersOnCommand(shooter),
-                        //                                new WaitCommand(500),
-                        //                                //new SmartTransferCommand(shooter, transfer, intake, 2000),
-                        //                                new TransferOnCommand(transfer, intake),
-                        //                                new WaitCommand(1000),
-                        //                                new RollersOffCommand(shooter),
-                        //
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-32.3, -64.8, Rotation2d.fromDegrees(180)), toPoint, 3.0, 10.0)
-                        //                                        .withTimeout(2000),
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-32.3, -64.8, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
-                        //                                new RollersOnCommand(shooter),
-                        //                                new WaitCommand(500),
-                        //                                //new SmartTransferCommand(shooter, transfer, intake, 2000),
-                        //                                new TransferOnCommand(transfer, intake),
-                        //                                new WaitCommand(1000),
-                        //                                new RollersOffCommand(shooter),
-                        //
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-32.3, -64.8, Rotation2d.fromDegrees(180)), toPoint, 3.0, 10.0)
-                        //                                        .withTimeout(2000),
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-32.3, -64.8, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
-                        //                                new RollersOnCommand(shooter),
-                        //                                new WaitCommand(500),
-                        //                                //new SmartTransferCommand(shooter, transfer, intake, 2000),
-                        //                                new TransferOnCommand(transfer, intake),
-                        //                                new WaitCommand(1000),
-                        //                                new RollersOffCommand(shooter),
-                        //
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-44.5, -24.5, Rotation2d.fromDegrees(180)), toPoint, 3, 10),
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-61, 19, Rotation2d.fromDegrees(-90)), toPoint, 1.0, 5.0)
-                        //
-                        //                        ),
-                        //                        new SequentialCommandGroup(
-                        //                                new GoToPointWithDefaultCommand(new Pose2d(-61, 19, Rotation2d.fromDegrees(-90)), toPoint, 1.0, 5.0)
-                        //                        ),
-                        //                        () -> PositionConstants.rightGoalIsUp
-                        //                )
-                        //        ),
-                        //        () -> PositionConstants.rightGoalIsUp
-                        //));
-
-                        //new InstantCommand(() -> toPoint.maxTranslationPower = 1.0),
-
-                        //gotoshoot2
-
-
-
-
-                        //flower intake 1
-//                      //new LowerRampCommand(spool),
-//                      //new GoToPointWithDefaultCommand(new Pose2d(-58.0, -23.5, Rotation2d.fromDegrees(180)), toPoint, 3.0, 10.0),
-
-                        //intermediate
-
-
-                        // traverse
-                        //new GoToPointWithDefaultCommand(new Pose2d(-45, 48.0, Rotation2d.fromDegrees(-90)), toPoint),
-//                      //new WaitCommand(500),
-//                      //new RollersOnCommand(shooter),
-//        new WaitCommand(500),
-////                      //new SmartTransferCommand(shooter, transfer, intake, 2000),
-//                      //new TransferOnCommand(transfer, intake),
-//                      //new WaitCommand(1000),
-//                      //new RollersOffCommand(shooter),
-
-                        // flower intake
-//                        //new GoToPointWithDefaultCommand(new Pose2d(-24, 48.0, Rotation2d.fromDegrees(90)), toPoint, 3.0, 5.0),
-////                      //  new LowerRampCommand(spool),
-//                        //new GoToPointWithDefaultCommand(new Pose2d(-24, 65, Rotation2d.fromDegrees(90)), toPoint, 1.0, 5.0)
-//                        //        .withTimeout(2000),
-
-                        // flower shoot
-//                        //new RollersOnCommand(shooter),
-//        new WaitCommand(500),
-//                        //new GoToPointWithDefaultCommand(new Pose2d(-40, 40.0, Rotation2d.fromDegrees(-90)), toPoint, 3.0, 10.0),
-//                        //new GoToPointWithDefaultCommand(new Pose2d(-44, 40.0, Rotation2d.fromDegrees(-170)), toPoint, 1.0, 5.0),
-//                        //new SmartTransferCommand(shooter, transfer, intake, 2000),
-//                        //new TransferOnCommand(transfer, intake),
-//                        //new WaitCommand(1000),
-//                        //new RollersOffCommand(shooter),
-//                        //new RaiseRampCommand(spool),
-
-                        // wait for nectar!
-                        //new WaitCommand(5000),
-                        //new InstantCommand(rail::nectar),
-                        //new SmartTransferCommand(shooter, transfer, intake, 4000),
-
-                        // park
-                //        new GoToPointWithDefaultCommand(new Pose2d(-61, 19, Rotation2d.fromDegrees(-90)), toPoint, 1.0, 5.0),
-                //        new InstantCommand(rail::nectar)
-                //
-                //)
+                        new WaitCommand(2000),
+                        new TransferOffCommand(transfer, intake)
+                        )));
 
         ElapsedTime loopTime = new ElapsedTime();
         while (opModeIsActive()){

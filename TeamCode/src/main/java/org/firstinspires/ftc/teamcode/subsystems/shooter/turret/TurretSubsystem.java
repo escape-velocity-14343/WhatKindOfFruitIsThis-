@@ -14,7 +14,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 @Config
 public class TurretSubsystem {
     private ServoImplEx turretServo1;
-    public static double offsetDegreesStatic = 32; //180;
+    public static double offsetDegreesStatic = 30; //180;
 
     public static double offsetDegrees = offsetDegreesStatic;
 

@@ -32,9 +32,7 @@ public class VisionSubsystem extends SubsystemBase {
 
         this.telemetry = telemetry;
 
-        aprilTag = new ApriltagSubsystem(hardwareMap, viewIds[0], telemetry, team);
-        aprilTag.stopVisionStreaming();
-
+        aprilTag = new ApriltagSubsystem(hardwareMap, viewIds[0], telemetry, team, pinpoint);
         //intakeCam = new IntakeCameraSubsystem(hardwareMap, viewIds[1], telemetry);
         //transferCam = new TransferCameraSubsystem(hardwareMap, viewIds[2], telemetry);
     }

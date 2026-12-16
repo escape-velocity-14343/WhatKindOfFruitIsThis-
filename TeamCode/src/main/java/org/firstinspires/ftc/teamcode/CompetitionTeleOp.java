@@ -34,7 +34,7 @@ import org.firstinspires.ftc.teamcode.subsystems.transfer.TransferSubsystem;
 //import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.rail.RailSubsystem;
-//import org.firstinspires.ftc.teamcode.subsystems.vision.VisionSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.vision.VisionSubsystem;
 
 import java.util.List;
 
@@ -52,6 +52,7 @@ public class CompetitionTeleOp extends LinearOpMode {
     public static double autoshootYThresholdMultiplier = 1;
     public static double autoshootMinDistance = 10.0;
     public static boolean isPollen = true;
+
     //public static double flywheelVelocity
 
     public static double nectarTurretOffset = 7;
@@ -76,7 +77,7 @@ public class CompetitionTeleOp extends LinearOpMode {
         PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
         FlowerRampSubsystem spool = new FlowerRampSubsystem(hardwareMap);
         //ColorSensorSubsystem colorSensor = new ColorSensorSubsystem(hardwareMap);
-        //VisionSubsystem vision = new VisionSubsystem(hardwareMap, pinpoint, telemetry, team);
+        VisionSubsystem vision = new VisionSubsystem(hardwareMap, pinpoint, telemetry, team);
 
         MecanumDriveSubsystem drive = new MecanumDriveSubsystem(hardwareMap, () -> pinpoint.getHeading().getRadians());
         IMU.Parameters params = new IMU.Parameters(new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD, RevHubOrientationOnRobot.UsbFacingDirection.LEFT));
@@ -128,7 +129,7 @@ public class CompetitionTeleOp extends LinearOpMode {
             //}
             //if(gamepad1.y){hood.min();
             //shooter.flywheel.setTargetVelocity(RotationsPerMinute.of(shooterVelocity));
-//            hood.max();
+            //            hood.max();
 
             if (gamepad1.rightBumperWasReleased()) {
                 if (spool.state == FlowerRampSubsystem.RampState.RAISED) {
@@ -187,10 +188,10 @@ public class CompetitionTeleOp extends LinearOpMode {
             }
 
             else if (gamepad1.right_trigger > 0.5) { //||
-                    //(shootReady
-                    //&& readyToShoot
-                    //&& shooter.state.turretAngle.into(Degrees) < 160
-                    //&& shooter.state.turretAngle.into(Degrees) > -160) {
+                //(shootReady
+                //&& readyToShoot
+                //&& shooter.state.turretAngle.into(Degrees) < 160
+                //&& shooter.state.turretAngle.into(Degrees) > -160) {
                 intake.setPower(intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1);
                 if (intakePhaseTimer.seconds() > intakePhaseSeconds + intakePhasePeriodSeconds) {
                     intakePhaseTimer.reset();
@@ -253,9 +254,9 @@ public class CompetitionTeleOp extends LinearOpMode {
             //if (gamepad1.right_trigger > 0.05) {
             //    transfer.reject();
             //} else
-//            if (gamepad1.dpadLeftWasReleased()){
-////                PositionConstants.goalX += 1;
-////            }
+            //            if (gamepad1.dpadLeftWasReleased()){
+            ////                PositionConstants.goalX += 1;
+            ////            }
 
             //if (gamepad1.dpadUpWasReleased()){
             //    shooterVelocity -= 50;
@@ -266,15 +267,15 @@ public class CompetitionTeleOp extends LinearOpMode {
             //    shooterVelocity += 50;
             //}
 
-//            if (gamepad1.right_bumper) {
-//                //shooter.flywheel.setTargetVelocity(RotationsPerMinute.of(shooterVelocity));
-//                //shooter.rollers.setPower(1);
-//            } else {
-//                shooter.flywheel.setTargetVelocity(RotationsPerMinute.of(0));
-//                shooter.rollers.setPower(0);
-//            }
-//            shooter.flywheel.setTargetVelocity(RotationsPerMinute.of(shooterVelocity));
-//            shooter.rollers.setPower(Throttle.of(1).into(AppliedThrottle));
+            //            if (gamepad1.right_bumper) {
+            //                //shooter.flywheel.setTargetVelocity(RotationsPerMinute.of(shooterVelocity));
+            //                //shooter.rollers.setPower(1);
+            //            } else {
+            //                shooter.flywheel.setTargetVelocity(RotationsPerMinute.of(0));
+            //                shooter.rollers.setPower(0);
+            //            }
+            //            shooter.flywheel.setTargetVelocity(RotationsPerMinute.of(shooterVelocity));
+            //            shooter.rollers.setPower(Throttle.of(1).into(AppliedThrottle));
 
             double distanceToGoal = pinpoint.getPose().getTranslation().getDistance(PositionConstants.getGoalPose().getTranslation());
 
@@ -310,10 +311,10 @@ public class CompetitionTeleOp extends LinearOpMode {
             //    rail.pollen();
             //}
 
-            //telemetry.addData("redHiveState", vision.aprilTag.redHiveState);
-            //telemetry.addData("blueHiveState", vision.aprilTag.blueHiveState);
+            telemetry.addData("redHiveState", vision.aprilTag.redHiveState);
+            telemetry.addData("blueHiveState", vision.aprilTag.blueHiveState);
+            vision.aprilTag.periodic();
 
-            //vision.aprilTag.periodic();
             shooter.flywheel.periodic();
 
         }
