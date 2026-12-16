@@ -34,7 +34,7 @@ import org.firstinspires.ftc.teamcode.subsystems.transfer.TransferSubsystem;
 //import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.rail.RailSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.vision.VisionSubsystem;
+//import org.firstinspires.ftc.teamcode.subsystems.vision.VisionSubsystem;
 
 import java.util.List;
 
@@ -76,7 +76,7 @@ public class CompetitionTeleOp extends LinearOpMode {
         PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
         FlowerRampSubsystem spool = new FlowerRampSubsystem(hardwareMap);
         //ColorSensorSubsystem colorSensor = new ColorSensorSubsystem(hardwareMap);
-        VisionSubsystem vision = new VisionSubsystem(hardwareMap, pinpoint, telemetry, team);
+        //VisionSubsystem vision = new VisionSubsystem(hardwareMap, pinpoint, telemetry, team);
 
         MecanumDriveSubsystem drive = new MecanumDriveSubsystem(hardwareMap, () -> pinpoint.getHeading().getRadians());
         IMU.Parameters params = new IMU.Parameters(new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD, RevHubOrientationOnRobot.UsbFacingDirection.LEFT));
@@ -310,10 +310,10 @@ public class CompetitionTeleOp extends LinearOpMode {
             //    rail.pollen();
             //}
 
-            telemetry.addData("redHiveState", vision.aprilTag.redHiveState);
+            //telemetry.addData("redHiveState", vision.aprilTag.redHiveState);
             //telemetry.addData("blueHiveState", vision.aprilTag.blueHiveState);
 
-            vision.aprilTag.periodic();
+            //vision.aprilTag.periodic();
             shooter.flywheel.periodic();
 
         }

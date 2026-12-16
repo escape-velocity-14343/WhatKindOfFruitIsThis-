@@ -7,7 +7,7 @@
             <goBILDA5202SeriesMotor name="counterrollerMotor" port="2" />
             <goBILDA5202SeriesMotor name="flywheelMotor" port="3" />
             <Servo name="railServo" port="5"/>
-            <Servo name="turret1" port="0"/>
+            <Servo name="turret1" port="1"/>
         </LynxModule>
         <LynxModule name="Control Hub" port="173">
             <goBILDA5202SeriesMotor name="driveFrontLeft" port="0" />

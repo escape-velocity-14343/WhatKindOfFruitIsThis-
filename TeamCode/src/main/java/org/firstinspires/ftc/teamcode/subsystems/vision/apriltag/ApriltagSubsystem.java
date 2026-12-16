@@ -33,7 +33,7 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
     public static CameraConfig config = new CameraConfig(
             "shooterCam",
             "Apriltag",
-            true,
+            false,
             640,
             480,
             VisionPortal.StreamFormat.MJPEG,
@@ -100,6 +100,7 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
             }
         }
 
+        telemetry.addData("numDetections", numDetections);
         if (numDetections != 0) {
             AprilTagDetection detection = detections.get(closestRangeIndex);
             // Tip detection
@@ -107,33 +108,43 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
                 AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
                 String name = cluster.metadata.name.toUpperCase();
                 double pitch = detection.ftcPose.pitch;
+                double yaw = detection.ftcPose.yaw;
+
+                telemetry.addData("hive name", name);
+                telemetry.addData("pitch", pitch);
+                telemetry.addData("yaw", detection.ftcPose.yaw);
+                telemetry.addData("roll", detection.ftcPose.roll);
 
                 if (name.equals("RED AUDIENCE")) {
                     redAudience = "" + pitch;
-                    if (pitch < 0.0) {
+                    if (yaw < 35.0) {
                         redHiveState = true;
                     } else redHiveState = false;
                 } else if (name.equals("RED SCORING")) {
                     redScoring = "" + pitch;
-                    if (pitch > 0.0) {
+                    if (yaw < 35.0) {
                         redHiveState = false;
                     } else redHiveState = true;
                 } else if (name.equals("BLUE AUDIENCE")) {
                     blueAudience = "" + pitch;
-                    if (pitch > 0.0) {
+                    if (yaw < 35.0) {
                         blueHiveState = false;
                     } else blueHiveState = true;
                 } else if (name.equals("BLUE SCORING")) {
                     blueScoring = "" + pitch;
-                    if (pitch < 0.0) {
+                    if (yaw < 35.0) {
                         blueHiveState = true;
-                    } else blueHiveState = false;
+                    } else {
+                        blueHiveState = false;
+                    }
                 }
-                telemetry.addData("pitch", pitch);
             }
-            else {
-                telemetry.addData("pitch", "NA");
-            }
+        }
+        else {
+            telemetry.addData("hive name", "NOT DETECTED");
+            telemetry.addData("pitch", "NOT DETECTED");
+            telemetry.addData("yaw", "NOT DETECTED");
+            telemetry.addData("roll", "NOT DETECTED");
         }
 
         if (team.equals("RED")) {
