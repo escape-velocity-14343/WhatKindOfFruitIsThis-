@@ -11,11 +11,12 @@ public class ShooterConstants {
             56,
             62
     };
+
     public static double[] pollenFlywheelRpms = new double[]{
-            2200,
-            2283,
-            2367,
-            2450
+            2320,
+            2376.36,
+            2432.73,
+            2475
     };
 
     public static double[] pollenTOFSeconds = new double[]{
@@ -32,12 +33,13 @@ public class ShooterConstants {
             56,
             62
     };
+
     public static double[] nectarFlywheelRpms = new double[]{
-            2350,
-            2400,
-            2500,
-            2600,
-            2650
+            2483.64,
+            2520,
+            2549.09,
+            2578.18,
+            2600
     };
 
     public static double[] nectarTOFSeconds = new double[]{

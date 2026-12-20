@@ -154,6 +154,7 @@ public class ShooterSubsystem extends SubsystemBase {
         Pose2d turretPose = robotPose.plus(new Transform2d(PositionConstants.TURRET_OFFSET, new Rotation2d()));
 
         double shadowOffset = getGoalXOffset(turretPose);
+        shadowOffset = 0.0; // TURNING OFF SHADOW OFFSET FOR NOW ATTENTION YO REMOVE THIS LINE IF YOU WANT SOME SHADOW OFFSETS YO
 
         PositionConstants.goalXOffset = shadowOffset;
         PositionConstants.goalYOffset = 0.0;

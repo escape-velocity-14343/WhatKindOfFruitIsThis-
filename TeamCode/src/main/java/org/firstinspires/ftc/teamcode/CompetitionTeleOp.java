@@ -77,7 +77,7 @@ public class CompetitionTeleOp extends LinearOpMode {
         PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
         FlowerRampSubsystem spool = new FlowerRampSubsystem(hardwareMap);
         //ColorSensorSubsystem colorSensor = new ColorSensorSubsystem(hardwareMap);
-        VisionSubsystem vision = new VisionSubsystem(hardwareMap, pinpoint, telemetry, team);
+        VisionSubsystem vision = new VisionSubsystem(hardwareMap, pinpoint, telemetry, team, shooter.turret);
 
         MecanumDriveSubsystem drive = new MecanumDriveSubsystem(hardwareMap, () -> pinpoint.getHeading().getRadians());
         IMU.Parameters params = new IMU.Parameters(new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD, RevHubOrientationOnRobot.UsbFacingDirection.LEFT));
@@ -233,7 +233,7 @@ public class CompetitionTeleOp extends LinearOpMode {
                 imu.resetYaw();
                 pinpoint.resetIMU();
                 if (gamepad1.dpad_down){
-                    pinpoint.setPose(new Pose2d(-63.5,-64.4, Rotation2d.fromDegrees(0)));
+                    pinpoint.setPose(new Pose2d(-64.5, -61.1, Rotation2d.fromDegrees(0)));
                 }
             }
 
@@ -290,6 +290,8 @@ public class CompetitionTeleOp extends LinearOpMode {
             Pose2d goal = PositionConstants.getGoalPose();
             telemetry.addData("goalX", goal.getX());
             telemetry.addData("goalY", goal.getY());
+            telemetry.addData("goalXOffset", PositionConstants.goalXOffset);
+            telemetry.addData("goalYOffset", PositionConstants.goalYOffset);
             telemetry.addData("distance to goal", distanceToGoal);
             telemetry.update();
 
@@ -332,6 +334,9 @@ Pollen:
     56, 2500
     62, 2600
 
+    2180
+    2400
+
 
 Nectar:
     30, 2500
@@ -339,5 +344,11 @@ Nectar:
     48, 2600
     56, 2700
     62, 2750
+
+    30, 2483.64
+    40, 2520
+    48, 2549.09
+    56, 2578.18
+    62, 2600
 
 */

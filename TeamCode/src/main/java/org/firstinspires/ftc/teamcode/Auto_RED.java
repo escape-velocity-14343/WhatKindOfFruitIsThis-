@@ -60,7 +60,8 @@ public class Auto_RED extends LinearOpMode {
         rail.pollen();
         shooter.turret.setDegrees(0);
 
-        pinpoint.setPose(new Pose2d(-15, -64, Rotation2d.fromDegrees(90)));
+        //pinpoint.setPose(new Pose2d(-15, -64, Rotation2d.fromDegrees(90)));
+        pinpoint.setPose(new Pose2d(-17.2, -63.6, Rotation2d.fromDegrees(90)));
 
         List<LynxModule> hubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : hubs) {
@@ -100,7 +101,7 @@ public class Auto_RED extends LinearOpMode {
                         new WaitCommand(500),
                         new GoToPointWithDefaultCommand(new Pose2d(-62, -55, Rotation2d.fromDegrees(-90)), toPoint, 3, 10),
                         new GoToPointWithDefaultCommand(new Pose2d(-25, 48, Rotation2d.fromDegrees(-90)), toPoint, 1, 10),
-                        //new WaitCommand(500),
+                        new WaitCommand(500),
 
                         //new WaitCommand(500),
                         //new SmartTransferCommand(shooter, transfer, intake, 2000),
@@ -114,7 +115,7 @@ public class Auto_RED extends LinearOpMode {
                         new GoToPointWithDefaultCommand(new Pose2d(-25, 48, Rotation2d.fromDegrees(90)), toPoint, 3, 10),
                         new LowerRampCommand(spool),
                         new WaitCommand(500),
-                        new GoToPointWithDefaultCommand(new Pose2d(-25, 57, Rotation2d.fromDegrees(90)), toPoint, 3.0, 10.0),
+                        new GoToPointWithDefaultCommand(new Pose2d(-25, 57.4, Rotation2d.fromDegrees(90)), toPoint, 3.0, 10.0),
                         //new WaitCommand(3000),
 
                         //new WaitCommand(500),
@@ -128,24 +129,23 @@ public class Auto_RED extends LinearOpMode {
                         //new WaitCommand(500),
 
                         new GoToPointWithDefaultCommand(new Pose2d(-23, 48, Rotation2d.fromDegrees(90)), toPoint, 3, 10),
-                        new RaiseRampCommand(spool),
                         new WaitCommand(500),
+                        new RaiseRampCommand(spool),
 
                         //new GoToPointWithDefaultCommand(new Pose2d(-37, 56, Rotation2d.fromDegrees(-90)), toPoint),
 
 
 
-                        new GoToPointWithDefaultCommand(new Pose2d(-63, 48, Rotation2d.fromDegrees(90)), toPoint),
+                        new GoToPointWithDefaultCommand(new Pose2d(-66, 48, Rotation2d.fromDegrees(90)), toPoint),
                         new WaitCommand(500),
                         //new LowerRampCommand(spool),
-                        new GoToPointWithDefaultCommand(new Pose2d(-63, 64, Rotation2d.fromDegrees(90)), toPoint),
+                        new GoToPointWithDefaultCommand(new Pose2d(-66, 64, Rotation2d.fromDegrees(90)), toPoint),
                         new WaitCommand(1000),
-                        new GoToPointWithDefaultCommand(new Pose2d(-63, 48, Rotation2d.fromDegrees(90)), toPoint),
                         //new WaitCommand(1000),
                         //new RaiseRampCommand(spool),
 
+                        new GoToPointWithDefaultCommand(new Pose2d(-15, -55, Rotation2d.fromDegrees(90)), toPoint),
                         new WaitCommand(500),
-                        new GoToPointWithDefaultCommand(new Pose2d(-15, -64, Rotation2d.fromDegrees(90)), toPoint),
                         //new SmartTransferCommand(shooter, transfer, intake, 2000),
                         //new TransferOnCommand(transfer, intake),
                         //new InstantCommand(() -> intake.setPower(intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),

@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import org.firstinspires.ftc.teamcode.subsystems.LoggingConstants;
 import org.firstinspires.ftc.teamcode.subsystems.drive.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.pinpoint.PinpointSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.vision.VisionSubsystem;
 import org.firstinspires.ftc.teamcode.util.PoseEstimator;
 import org.firstinspires.ftc.teamcode.util.TimeSource;
@@ -25,7 +26,8 @@ public class ApriltagTuner extends LinearOpMode {
     @Override
     public void runOpMode() {
         PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
-        VisionSubsystem vision = new VisionSubsystem(hardwareMap, pinpoint, telemetry, "RED");
+        ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap, telemetry);
+        VisionSubsystem vision = new VisionSubsystem(hardwareMap, pinpoint, telemetry, "RED", shooter.turret);
 
         PoseEstimator<Pose2d> estimator = new PoseEstimator<>(pinpoint,
                 new Matrix<>(new double[][]{

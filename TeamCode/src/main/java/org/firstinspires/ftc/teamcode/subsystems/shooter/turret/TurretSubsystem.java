@@ -14,7 +14,9 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 @Config
 public class TurretSubsystem {
     private ServoImplEx turretServo1;
-    public static double offsetDegreesStatic = 30; //180;
+    private ServoImplEx turretServo2;
+
+    public static double offsetDegreesStatic = -157; //180;
 
     public static double offsetDegrees = offsetDegreesStatic;
 
@@ -25,15 +27,20 @@ public class TurretSubsystem {
 
     public TurretSubsystem(HardwareMap hardwareMap, Telemetry telemetry) {
         turretServo1 = (ServoImplEx) hardwareMap.get(Servo.class, "turret1");
+        turretServo2 = (ServoImplEx) hardwareMap.get(Servo.class, "turret2");
+
         PwmControl.PwmRange pwmRange = new PwmControl.PwmRange(812, 2258);
         //PwmControl.PwmRange pwmRange = new PwmControl.PwmRange(500, 2500);
+
         turretServo1.setPwmRange(pwmRange);
+        turretServo2.setPwmRange(pwmRange);
     }
 
     public void setPos(double position){
         Log.println(Log.INFO, "turret", "position: " + position);
         if (!man_lock) {
             turretServo1.setPosition(position);
+            turretServo2.setPosition(position);
         }
     }
 

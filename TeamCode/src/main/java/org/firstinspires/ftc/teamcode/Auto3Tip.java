@@ -53,7 +53,7 @@ public class Auto3Tip extends LinearOpMode {
         TransferSubsystem transfer = new TransferSubsystem(hardwareMap, rail::getIsPollen);
         PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
         FlowerRampSubsystem ramp = new FlowerRampSubsystem(hardwareMap);
-        VisionSubsystem visionSubsystem = new VisionSubsystem(hardwareMap, pinpoint, telemetry, "RED");
+        VisionSubsystem visionSubsystem = new VisionSubsystem(hardwareMap, pinpoint, telemetry, "RED", shooter.turret);
         //visionSubsystem.aprilTag.stopVisionStreaming();
 
         shooter.setPollenSupplier(rail::getIsPollen);

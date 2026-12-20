@@ -27,8 +27,11 @@ public class PositionConstants {
 
     public static boolean rightGoalIsUp = true;
 
+    public static boolean applyOffsets = false;
+
     public static Pose2d getGoalPose() {
-        return rightGoalIsUp ? new Pose2d(goalX - goalXOffset, -goalY - goalYOffset, new Rotation2d()) : new Pose2d(goalX - goalXOffset, goalY - goalYOffset, new Rotation2d());
+        if (applyOffsets) return rightGoalIsUp ? new Pose2d(goalX - goalXOffset, -goalY - goalYOffset, new Rotation2d()) : new Pose2d(goalX - goalXOffset, goalY - goalYOffset, new Rotation2d());
+        else return rightGoalIsUp ? new Pose2d(goalX , -goalY, new Rotation2d()) : new Pose2d(goalX, goalY, new Rotation2d());
     }
 
     /**

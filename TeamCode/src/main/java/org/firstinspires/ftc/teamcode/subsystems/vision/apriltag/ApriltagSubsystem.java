@@ -6,14 +6,21 @@ import com.arcrobotics.ftclib.geometry.Rotation2d;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.robotcore.external.navigation.Position;
+import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.subsystems.LoggingConstants;
 import org.firstinspires.ftc.teamcode.subsystems.pinpoint.PinpointSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.shooter.turret.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.vision.CameraBaseSubsystem;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary;
+import org.firstinspires.ftc.vision.apriltag.AprilTagPoseFtc;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.ArrayList;
@@ -22,6 +29,22 @@ import gay.zharel.fateweaver.telemetry.Fate;
 
 @Config
 public class ApriltagSubsystem extends CameraBaseSubsystem {
+    Position cameraPosition = new Position(
+            DistanceUnit.INCH,
+            0,      // X (left/right)
+            -4.0,   // Y (fore/back)
+            12.0,   // Z (up/down)
+            0       // acquisitionTime (0 is standard for static offsets)
+    );
+
+    YawPitchRollAngles cameraOrientation = new YawPitchRollAngles(
+            AngleUnit.DEGREES,
+            0,      // Yaw
+            -135,   // Pitch (0 is pointing straight down)
+            0,      // Roll
+            0       // acquisitionTime
+    );
+
     private final AprilTagProcessor aprilTagProcessor = new AprilTagProcessor.Builder()
             .setDrawAxes(true)
             .setDrawCubeProjection(true)
@@ -29,6 +52,7 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
             .setDrawTagOutline(true)
             .setTagLibrary(AprilTagGameDatabase.getBioBuzzTagLibrary())
             .setNumThreads(2)
+            .setCameraPose(cameraPosition, cameraOrientation)
             .build();
 
     public static CameraConfig config = new CameraConfig(
@@ -50,12 +74,13 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
     public String team;
     public boolean myHiveState;
     PinpointSubsystem pinpointSubsystem;
+    TurretSubsystem turret;
 
     private int counter = 0;
 
     public ArrayList<Pose2d> poses = new ArrayList<>();
 
-    public ApriltagSubsystem(HardwareMap hardwareMap, int viewId, Telemetry telemetry, String team, PinpointSubsystem pinpointSubsystem) {
+    public ApriltagSubsystem(HardwareMap hardwareMap, int viewId, Telemetry telemetry, String team, PinpointSubsystem pinpointSubsystem, TurretSubsystem turret) {
         super(hardwareMap, viewId, telemetry, config);
 
         this.team = team;
@@ -70,6 +95,7 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
 
         buildVisionPortal(aprilTagProcessor);
         this.pinpointSubsystem = pinpointSubsystem;
+        this.turret = turret;
     }
 
     @Override
@@ -96,12 +122,19 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
 
             //telemetry.addData("is it a cluster?", detection instanceof AprilTagClusterDetection);
 
-            double range = detection.ftcPose.range;
-            if (closestRange > range) {
-                closestRange = range;
-                closestRangeIndex = i;
+            if (detection.ftcPose != null) {
+                double range = detection.ftcPose.range;
+                if (closestRange > range) {
+                    closestRange = range;
+                    closestRangeIndex = i;
+                }
+            }
+            else {
+                telemetry.addData("discrepancies", "ftcPose is null");
             }
         }
+
+        telemetry.addData("discrepancies", "none");
 
         telemetry.addData("numDetections", numDetections);
         if (numDetections != 0) {
@@ -122,36 +155,50 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
                     redAudience = "" + pitch;
                     if (yaw < 35.0) {
                         redHiveState = true;
-                    } else redHiveState = false;
+                    }
+                    else {
+                        redHiveState = false;
+                    }
                 } else if (name.equals("RED SCORING")) {
                     redScoring = "" + pitch;
                     if (yaw < 35.0) {
                         redHiveState = false;
-                    } else redHiveState = true;
-                } else if (pinpointSubsystem.getPose().getY() < 0){
-                    redHiveState = false;
-                } else if (pinpointSubsystem.getPose().getY() > 0){
-                    redHiveState = true;
+                    }
+                    else {
+                        redHiveState = true;
+                    }
                 } else if (name.equals("BLUE AUDIENCE")) {
                     blueAudience = "" + pitch;
                     if (yaw < 35.0) {
                         blueHiveState = false;
-                    } else blueHiveState = true;
+                    }
+                    else {
+                        blueHiveState = true;
+                    }
                 } else if (name.equals("BLUE SCORING")) {
                     blueScoring = "" + pitch;
                     if (yaw < 35.0) {
                         blueHiveState = true;
-                    } else {
+                    }
+                    else {
                         blueHiveState = false;
                     }
-                } else if (pinpointSubsystem.getPose().getY() < 0){
-                     blueHiveState = false;
-                } else if (pinpointSubsystem.getPose().getY() > 0){
-                    blueHiveState = true;
                 }
             }
         }
         else {
+            double pinpointX = pinpointSubsystem.getPose().getX();
+            double pinpointY = pinpointSubsystem.getPose().getY();
+
+            if (pinpointX < 0 && pinpointY < 0) { // in hive state true quadrant
+                redHiveState = false;
+                blueHiveState = false;
+            }
+            else if (pinpointX < 0 && pinpointY > 0) { // in hive state false quadrant
+                redHiveState = true;
+                blueHiveState = true;
+            }
+
             telemetry.addData("hive name", "NOT DETECTED");
             telemetry.addData("pitch", "NOT DETECTED");
             telemetry.addData("yaw", "NOT DETECTED");
@@ -175,5 +222,14 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
         return new Pose2d(detection.distanceUnit.toInches(detection.ftcPose.x),
                 detection.distanceUnit.toInches(detection.ftcPose.y),
                 new Rotation2d(detection.ftcPose.yaw));
+    }
+
+    public Pose2d getRobotPose(AprilTagDetection detection) {
+        Pose3D robotPoseMinusTurret = detection.robotPose;
+        double turretAngle = turret.getDegrees();
+
+        double robotYaw = robotPoseMinusTurret.getOrientation().getYaw(AngleUnit.DEGREES) + turretAngle;
+
+        return new Pose2d(robotPoseMinusTurret.getPosition().x, robotPoseMinusTurret.getPosition().y, Rotation2d.fromDegrees(robotYaw));
     }
 }
