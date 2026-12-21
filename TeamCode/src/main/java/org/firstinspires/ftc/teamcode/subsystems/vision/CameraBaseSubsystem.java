@@ -178,4 +178,8 @@ public abstract class CameraBaseSubsystem extends SubsystemBase {
         Log.e("vision", "Set exposure failed");
         return false;
     }
+
+    public boolean waitForSetExposure(int timeoutMs, int maxAttempts) {
+        return waitForSetExposure(timeoutMs, maxAttempts, VisionConstants.apriltagExposureMicros);
+    }
 }

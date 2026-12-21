@@ -49,7 +49,7 @@ public class Auto_RED extends LinearOpMode {
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
         ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap, telemetry);
         RailSubsystem rail = new RailSubsystem(hardwareMap);
-        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, rail::getIsPollen);
+        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, rail::getIsPollen, telemetry);
         PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
         FlowerRampSubsystem spool = new FlowerRampSubsystem(hardwareMap);
 
@@ -92,7 +92,7 @@ public class Auto_RED extends LinearOpMode {
                         //new transfer
                         //new Transf
                         //new InstantCommand(()->transfer.transfer()).alongWith(new InstantCommand(()->intake.setPower(1))).alongWith(new WaitCommand(4000)),
-                        new TransferOffCommand(transfer, intake).alongWith(
+                        new TransferOffCommand(transfer).alongWith(
                                 new InstantCommand(() -> toPoint.maxTranslationPower = 0.6)),
 
                         new GoToPointWithDefaultCommand(new Pose2d(-65, -44, Rotation2d.fromDegrees(-90)), toPoint, 3.0, 10.0),
@@ -110,7 +110,7 @@ public class Auto_RED extends LinearOpMode {
                         new InstantCommand(()->intake.setPower(1)), // intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
                         new InstantCommand(() -> transfer.setPower(1)),
                         new WaitCommand(1000),
-                        new TransferOffCommand(transfer, intake),
+                        new TransferOffCommand(transfer),
 
                         new GoToPointWithDefaultCommand(new Pose2d(-25, 48, Rotation2d.fromDegrees(90)), toPoint, 3, 10),
                         new LowerRampCommand(spool),
@@ -125,7 +125,7 @@ public class Auto_RED extends LinearOpMode {
                         new InstantCommand(()->intake.setPower(1)), //intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
                         new InstantCommand(() -> transfer.setPower(1)),
                         new WaitCommand(3000),
-                        new TransferOffCommand(transfer, intake),
+                        new TransferOffCommand(transfer),
                         //new WaitCommand(500),
 
                         new GoToPointWithDefaultCommand(new Pose2d(-23, 48, Rotation2d.fromDegrees(90)), toPoint, 3, 10),
@@ -152,7 +152,7 @@ public class Auto_RED extends LinearOpMode {
                         new InstantCommand(()->intake.setPower(1)), //intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
                         new InstantCommand(() -> transfer.setPower(1)),
                         new WaitCommand(2000),
-                        new TransferOffCommand(transfer, intake),
+                        new TransferOffCommand(transfer),
                         //new GoToPointWithDefaultCommand(new Pose2d(-61, 25, Rotation2d.fromDegrees(-90)), toPoint, 1.0, 5.0),
 
                         new GoToPointWithDefaultCommand(new Pose2d(-45, -25, Rotation2d.fromDegrees(90)), toPoint),
@@ -167,7 +167,7 @@ public class Auto_RED extends LinearOpMode {
                         new InstantCommand(()->intake.setPower(1)), //intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
                         new InstantCommand(() -> transfer.setPower(1)),
                         new WaitCommand(2000),
-                        new TransferOffCommand(transfer, intake)
+                        new TransferOffCommand(transfer)
 
                 ).withTimeout(28000),
                         new GoToPointWithDefaultCommand(new Pose2d(-61, 25, Rotation2d.fromDegrees(-90)), toPoint, 1.0, 5.0)

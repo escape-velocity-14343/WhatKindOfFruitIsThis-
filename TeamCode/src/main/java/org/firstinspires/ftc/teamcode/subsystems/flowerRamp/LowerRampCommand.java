@@ -7,7 +7,6 @@ public class LowerRampCommand extends CommandBase {
 
     public LowerRampCommand(FlowerRampSubsystem rampSpool) {
         this.flowerRampSubsystem = rampSpool;
-
         addRequirements(rampSpool);
     }
 

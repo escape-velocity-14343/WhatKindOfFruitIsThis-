@@ -47,7 +47,7 @@ public class Auto_TOTES extends LinearOpMode {
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
         ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap, telemetry);
         RailSubsystem rail = new RailSubsystem(hardwareMap);
-        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, rail::getIsPollen);
+        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, rail::getIsPollen, telemetry);
         PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
         FlowerRampSubsystem spool = new FlowerRampSubsystem(hardwareMap);
 

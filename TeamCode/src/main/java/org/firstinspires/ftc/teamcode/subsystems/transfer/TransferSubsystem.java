@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
 
 import java.util.function.BooleanSupplier;
@@ -24,15 +25,17 @@ public class TransferSubsystem extends SubsystemBase {
     public static double transferRejectSpeed = -0.3;
     public static double autoteansferSpeed = 0.5;
     public static double transferOffSpeed = 0.0;
+    public Telemetry telemetry;
 
     private BooleanSupplier isPollen;
     DcMotor transferMotor;
     private Servo transferPivot;
     private ShooterSubsystem.ShooterElement element = ShooterSubsystem.ShooterElement.POLLEN;
-    public TransferSubsystem(HardwareMap hardwareMap, BooleanSupplier isPollen) {
+    public TransferSubsystem(HardwareMap hardwareMap, BooleanSupplier isPollen, Telemetry telemetry) {
         transferMotor = hardwareMap.get(DcMotor.class, "transferMotor");
         transferPivot = hardwareMap.servo.get("transferRollers");
         this.isPollen = isPollen;
+        this.telemetry = telemetry;
     }
 
     public void setPower(double power) {
@@ -73,6 +76,7 @@ public class TransferSubsystem extends SubsystemBase {
         } else {
             setPower(transferNectarTransferSpeed);
         }
+        telemetry.addData("Transfer:", "on");
     }
 
     public void intake() {
@@ -85,5 +89,6 @@ public class TransferSubsystem extends SubsystemBase {
 
     public void off() {
         setPower(transferOffSpeed);
+        telemetry.addData("Transfer:", "off");
     }
 }

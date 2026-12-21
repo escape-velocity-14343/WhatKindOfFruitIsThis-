@@ -50,6 +50,10 @@ public class IntakeSubsystem extends SubsystemBase {
     public void on() {
         setPower(0.7);
     }
+
+    public void max(){
+        setPower(1);
+    }
     public void off() {
         setPower(0.0);
     }

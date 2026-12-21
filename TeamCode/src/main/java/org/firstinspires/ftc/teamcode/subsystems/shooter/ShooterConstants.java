@@ -4,7 +4,7 @@ import com.acmerobotics.dashboard.config.Config;
 
 @Config
 public class ShooterConstants {
-    public static int autoOffset = -200;
+    public static int autoOffset = 0;
     public static double[] pollenDistances = new double[]{
             40,
             48,

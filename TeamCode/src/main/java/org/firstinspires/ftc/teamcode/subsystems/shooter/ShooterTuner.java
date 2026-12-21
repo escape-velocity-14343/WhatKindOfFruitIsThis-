@@ -55,7 +55,7 @@ public class ShooterTuner extends LinearOpMode {
 
         if (enableIntakeTransfer) {
             intake = new IntakeSubsystem(hardwareMap);
-            transfer = new TransferSubsystem(hardwareMap, () -> element == ShooterSubsystem.ShooterElement.POLLEN);
+            transfer = new TransferSubsystem(hardwareMap, () -> element == ShooterSubsystem.ShooterElement.POLLEN, telemetry);
         }
 
         waitForStart();

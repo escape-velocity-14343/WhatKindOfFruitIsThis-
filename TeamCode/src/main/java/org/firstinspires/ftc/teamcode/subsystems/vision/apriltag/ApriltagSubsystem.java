@@ -232,4 +232,11 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
 
         return new Pose2d(robotPoseMinusTurret.getPosition().x, robotPoseMinusTurret.getPosition().y, Rotation2d.fromDegrees(robotYaw));
     }
+
+    public void end() {
+        visionPortal.close();
+    }
+    public boolean isStreaming() {
+        return visionPortal.getCameraState() == VisionPortal.CameraState.STREAMING;
+    }
 }

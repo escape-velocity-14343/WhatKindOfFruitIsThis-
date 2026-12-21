@@ -21,7 +21,7 @@ public class TransferTuner extends LinearOpMode {
     public void runOpMode() {
         telemetry = new MultipleTelemetry(FtcDashboard.getInstance().getTelemetry(), telemetry);
 
-        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, () -> false);
+        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, () -> false, telemetry);
 
         waitForStart();
 

@@ -7,15 +7,13 @@ import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeSubsystem;
 public class TransferOnCommand extends CommandBase {
     TransferSubsystem transferSubsystem;
     IntakeSubsystem intakeSubsystem;
-    public TransferOnCommand(TransferSubsystem transfer, IntakeSubsystem intake){
+    public TransferOnCommand(TransferSubsystem transfer){
         this.transferSubsystem = transfer;
-        this.intakeSubsystem = intake;
-        addRequirements(transfer, intake);
+        addRequirements(transfer);
     }
     @Override
     public void initialize(){
         transferSubsystem.transfer();
-        intakeSubsystem.setPower(1);
     }
     @Override
     public boolean isFinished(){return true;}
