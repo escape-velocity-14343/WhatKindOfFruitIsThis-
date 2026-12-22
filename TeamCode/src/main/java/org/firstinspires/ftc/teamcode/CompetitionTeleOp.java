@@ -95,7 +95,7 @@ public class CompetitionTeleOp extends Robot {
         new Trigger(()->gamepad1.left_trigger > 0.5).whileActiveOnce(new IntakeMaxCommand(intake)).whenInactive(new IntakeCommandGroup(intake, transfer));
 
         //shoot
-        new Trigger(()->gamepad1.right_trigger > 0.5).whileActiveContinuous(new ShootCommandGroup(intake, transfer, shooter)).whenInactive(new DefaultAutoShootCommandGroup(intake, transfer, shooter, () -> isShooterReady));
+        new Trigger(()->gamepad1.right_trigger > 0.5).whileActiveContinuous(new ShootCommandGroup(intake, transfer, shooter)).whenInactive(new DefaultAutoShootCommandGroup(intake, transfer, shooter, () -> isShooterReady, () -> pinpoint.getPose().getX(), () -> pinpoint.getPose().getY()));
         operator.getGamepadButton(GamepadKeys.Button.X).whenPressed(new ShooterReadyToggleCommand());
 
         //re-localize
@@ -118,8 +118,7 @@ public class CompetitionTeleOp extends Robot {
 
         waitForStart();
         while (opModeIsActive()) {
-            boolean shootReady = Math.abs(pinpoint.getPose().getY()) > Math.abs(pinpoint.getPose().getX()) * 1.8 + 2;
-            telemetry.addData("autoShooting", shootReady);
+//            telemetry.addData("autoShooting", shootReady);
             shooter.update(pinpoint.getPose(), pinpoint.getVelocityBetter());
             telemetry.addData("redHiveState", vision.aprilTag.redHiveState);
             telemetry.addData("blueHiveState", vision.aprilTag.blueHiveState);

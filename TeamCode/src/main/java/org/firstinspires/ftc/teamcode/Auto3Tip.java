@@ -62,8 +62,8 @@ public abstract class Auto3Tip extends Robot {
                         new WaitCommand(0).andThen(
                                 new WaitCommand(2000).alongWith(new InstantCommand(() -> toPoint.maxTranslationPower = 0.6)),
                                 new ShootCommandGroup(intake, transfer, shooter, 2000),
-                                new DriveShortestPathCommand(pinpoint.getPose(),options, Robot.shootingPosition, toPoint)
-                                )
+                                new DriveShortestPathCommand(pinpoint.getPose(),options, Robot.shootingPosition, toPoint),
+
 
 
                         new GoToPointWithDefaultCommand(new Pose2d(-59, -64, Rotation2d.fromDegrees(180)), toPoint, 3.0, 10.0),

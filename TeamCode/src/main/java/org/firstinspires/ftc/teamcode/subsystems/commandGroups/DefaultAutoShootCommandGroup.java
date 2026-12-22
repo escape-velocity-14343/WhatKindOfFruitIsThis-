@@ -26,17 +26,21 @@ public class DefaultAutoShootCommandGroup extends CommandBase {
     TransferSubsystem transfer;
     ShooterSubsystem shooter;
     BooleanSupplier isShooterReady;
+    DoubleSupplier x;
+    DoubleSupplier y;
 
-    public DefaultAutoShootCommandGroup(IntakeSubsystem intake, TransferSubsystem transfer, ShooterSubsystem shooter, BooleanSupplier isShooterReady){
+    public DefaultAutoShootCommandGroup(IntakeSubsystem intake, TransferSubsystem transfer, ShooterSubsystem shooter, BooleanSupplier isShooterReady, DoubleSupplier robotX, DoubleSupplier robotY){
         this.intake = intake;
         this.transfer = transfer;
         this.shooter = shooter;
         this.isShooterReady = isShooterReady;
+        this.x = robotX;
+        this.y = robotY;
     }
 
     @Override
     public void execute() {
-        if (Math.abs(shooter.flywheel.getCurrentVelocity().into(RotationsPerMinute) - shooter.flywheel.getCurrentTargetVelocity().into(RotationsPerMinute)) < 280 && isShooterReady.getAsBoolean()){
+        if (Math.abs(y.getAsDouble()) > Math.abs(x.getAsDouble()) * 1.8 + 2 && Math.abs(shooter.flywheel.getCurrentVelocity().into(RotationsPerMinute) - shooter.flywheel.getCurrentTargetVelocity().into(RotationsPerMinute)) < 280 && isShooterReady.getAsBoolean()){
             new IntakeMaxCommand(intake).alongWith(new TransferOnCommand(transfer));
         } else{
             new IntakeOnCommand(intake).alongWith(new TransferOffCommand(transfer));
