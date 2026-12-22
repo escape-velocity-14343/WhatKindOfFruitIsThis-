@@ -20,12 +20,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
 import org.firstinspires.ftc.teamcode.subsystems.LoggingConstants;
-import org.firstinspires.ftc.teamcode.subsystems.PositionConstants;
 
-import java.util.Arrays;
-
-import gay.zharel.fateweaver.schemas.CustomStructSchema;
-import gay.zharel.fateweaver.schemas.DoubleSchema;
 import gay.zharel.fateweaver.telemetry.Fate;
 
 import org.firstinspires.ftc.teamcode.util.TimeSource;

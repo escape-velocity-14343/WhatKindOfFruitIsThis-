@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.arcrobotics.ftclib.command.CommandScheduler;
-import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
 import com.arcrobotics.ftclib.geometry.Pose2d;
@@ -11,12 +10,12 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.subsystems.*;
 import org.firstinspires.ftc.teamcode.subsystems.drive.DefaultGoToPointCommand;
 import org.firstinspires.ftc.teamcode.subsystems.drive.GoToPointWithDefaultCommand;
 import org.firstinspires.ftc.teamcode.subsystems.drive.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.pinpoint.PinpointSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.robot.StaticValues;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterConstants;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.rail.RailSubsystem;
@@ -25,12 +24,8 @@ import java.util.List;
 
 import gay.zharel.fateweaver.telemetry.Fate;
 
-import org.firstinspires.ftc.teamcode.subsystems.flowerRamp.LowerRampCommand;
-import org.firstinspires.ftc.teamcode.subsystems.flowerRamp.RaiseRampCommand;
 import org.firstinspires.ftc.teamcode.subsystems.flowerRamp.FlowerRampSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.transfer.TransferOffCommand;
 import org.firstinspires.ftc.teamcode.subsystems.transfer.TransferSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.vision.apriltag.ApriltagSubsystem;
 import org.firstinspires.ftc.vision.VisionPortal;
 
 @Autonomous
@@ -43,7 +38,7 @@ public class ReturnToAutoStart extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         ShooterSubsystem.isAuton = false;
         CommandScheduler.getInstance().reset();
-        PositionConstants.rightGoalIsUp = true;
+        StaticValues.rightGoalIsUp = true;
         int viewID = VisionPortal.makeMultiPortalView(2, VisionPortal.MultiPortalLayout.VERTICAL)[0];
         //ApriltagSubsystem aprilTagDetection = new ApriltagSubsystem(hardwareMap, viewID, telemetry);
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
@@ -281,7 +276,7 @@ public class ReturnToAutoStart extends LinearOpMode {
             for (LynxModule hub : hubs) {
                 hub.clearBulkCache();
             }
-            PositionConstants.rightGoalIsUp = !(pinpoint.getTranslation().getY() > 5);
+            StaticValues.rightGoalIsUp = !(pinpoint.getTranslation().getY() > 5);
             CommandScheduler.getInstance().run();
             shooter.update(pinpoint.getPose(), pinpoint.getVelocityBetter());
             shooter.flywheel.periodic();

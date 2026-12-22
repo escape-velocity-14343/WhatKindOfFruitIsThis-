@@ -4,12 +4,9 @@ import com.arcrobotics.ftclib.command.CommandBase;
 import com.arcrobotics.ftclib.geometry.Pose2d;
 import com.arcrobotics.ftclib.geometry.Rotation2d;
 
-import org.firstinspires.ftc.teamcode.Robot;
-import org.firstinspires.ftc.teamcode.subsystems.drive.MecanumDriveSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.pinpoint.PinpointSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.robot.Robot;
+import org.firstinspires.ftc.teamcode.subsystems.robot.StaticValues;
 import org.firstinspires.ftc.teamcode.subsystems.vision.VisionSubsystem;
-
-import java.util.function.DoubleSupplier;
 
 public class DefaultTipDetectionCommand extends CommandBase {
     VisionSubsystem vision;
@@ -22,9 +19,9 @@ public class DefaultTipDetectionCommand extends CommandBase {
     @Override
     public void execute(){
         if (vision.aprilTag.myHiveState){
-            Robot.shootingPosition = new Pose2d(-15, -64, Rotation2d.fromDegrees(90));
+            StaticValues.shootRight();
         } else {
-            Robot.shootingPosition = new Pose2d(-37, 56, Rotation2d.fromDegrees(-90));
+            StaticValues.shootLeft();
         }
     }
 }

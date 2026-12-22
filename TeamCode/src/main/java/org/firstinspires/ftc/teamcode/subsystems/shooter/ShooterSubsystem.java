@@ -18,7 +18,7 @@ import gay.zharel.fateweaver.telemetry.Fate;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.subsystems.LoggingConstants;
-import org.firstinspires.ftc.teamcode.subsystems.PositionConstants;
+import org.firstinspires.ftc.teamcode.subsystems.robot.StaticValues;
 import org.firstinspires.ftc.teamcode.subsystems.lib.TunableInterpLUT;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.flywheel.FlywheelSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.turret.TurretSubsystem;
@@ -151,15 +151,15 @@ public class ShooterSubsystem extends SubsystemBase {
         ), LoggingConstants.poseSchema);
 
         // this will auto-rotate the turret offset to be correct
-        Pose2d turretPose = robotPose.plus(new Transform2d(PositionConstants.TURRET_OFFSET, new Rotation2d()));
+        Pose2d turretPose = robotPose.plus(new Transform2d(StaticValues.TURRET_OFFSET, new Rotation2d()));
 
         double shadowOffset = getGoalXOffset(turretPose);
         shadowOffset = 0.0; // TURNING OFF SHADOW OFFSET FOR NOW ATTENTION YO REMOVE THIS LINE IF YOU WANT SOME SHADOW OFFSETS YO
 
-        PositionConstants.goalXOffset = shadowOffset;
-        PositionConstants.goalYOffset = 0.0;
+        StaticValues.goalXOffset = shadowOffset;
+        StaticValues.goalYOffset = 0.0;
 
-        Pose2d goalPose = PositionConstants.getGoalPose();
+        Pose2d goalPose = StaticValues.getGoalPose();
 
         Fate.log("Goal/StaticGoalPose", goalPose, LoggingConstants.poseSchema);
 
@@ -168,20 +168,20 @@ public class ShooterSubsystem extends SubsystemBase {
         if (enableSOTM) {
             double tof = isPollen.getAsBoolean() ? pollenTOF.get(distance) : nectarTOF.get(distance);
 
-            PositionConstants.goalXOffset = (robotVelocity.linearVel.x.into(InchesPerSecond) * tof) + shadowOffset;
-            PositionConstants.goalYOffset = (robotVelocity.linearVel.y.into(InchesPerSecond) * tof);
+            StaticValues.goalXOffset = (robotVelocity.linearVel.x.into(InchesPerSecond) * tof) + shadowOffset;
+            StaticValues.goalYOffset = (robotVelocity.linearVel.y.into(InchesPerSecond) * tof);
 
             for (int i = 0; i < 10; i++) {
                 Fate.log("Shooter/SOTM/Iteration" + i, tof);
                 Fate.log("Shooter/SOTM/Iteration" + i + "d", distance);
 
-                goalPose = PositionConstants.getGoalPose();
+                goalPose = StaticValues.getGoalPose();
 
                 distance = robotPose.getTranslation().getDistance(goalPose.getTranslation());
                 tof = isPollen.getAsBoolean() ? pollenTOF.get(distance) : nectarTOF.get(distance);
 
-                PositionConstants.goalXOffset = (robotVelocity.linearVel.x.into(InchesPerSecond) * tof) + shadowOffset;
-                PositionConstants.goalYOffset = (robotVelocity.linearVel.y.into(InchesPerSecond) * tof);
+                StaticValues.goalXOffset = (robotVelocity.linearVel.x.into(InchesPerSecond) * tof) + shadowOffset;
+                StaticValues.goalYOffset = (robotVelocity.linearVel.y.into(InchesPerSecond) * tof);
             }
         }
         Fate.log("Goal/GoalPose", goalPose, LoggingConstants.poseSchema);
@@ -196,7 +196,7 @@ public class ShooterSubsystem extends SubsystemBase {
 
         boolean pollen = isPollen.getAsBoolean();
 
-        AngularVelocity flywheelVelocity = RotationsPerMinute.of(rpmOffset + getFlywheelUsing().get(Range.clip(robotPose.getTranslation().getDistance(PositionConstants.getGoalPose().getTranslation())
+        AngularVelocity flywheelVelocity = RotationsPerMinute.of(rpmOffset + getFlywheelUsing().get(Range.clip(robotPose.getTranslation().getDistance(StaticValues.getGoalPose().getTranslation())
                 , min(pollenDistances[0], nectarDistances[0]) + 0.1,
                 Math.max(pollenDistances[pollenDistances.length - 1], nectarDistances[nectarDistances.length - 1]) - 0.1)));
 
@@ -208,11 +208,11 @@ public class ShooterSubsystem extends SubsystemBase {
     }
 
     public double getGoalXOffset(Pose2d turretPose) {
-        Pose2d highXWall = PositionConstants.getGoalPose().plus(new Transform2d(
+        Pose2d highXWall = StaticValues.getGoalPose().plus(new Transform2d(
                 new Translation2d(10.0, 0.0), new Rotation2d()
         ));
 
-        Pose2d lowXWall = PositionConstants.getGoalPose().plus(new Transform2d(
+        Pose2d lowXWall = StaticValues.getGoalPose().plus(new Transform2d(
                 new Translation2d(-10.0, 0.0), new Rotation2d()
         ));
 

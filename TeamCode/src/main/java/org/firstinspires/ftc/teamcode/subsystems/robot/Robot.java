@@ -1,9 +1,7 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.subsystems.robot;
 
 import static dev.nextftc.units.Units.Degrees;
 import static dev.nextftc.units.Units.RotationsPerMinute;
-
-import android.content.pm.LauncherApps;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
@@ -17,7 +15,6 @@ import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.subsystems.PositionConstants;
 import org.firstinspires.ftc.teamcode.subsystems.drive.DefaultGoToPointCommand;
 import org.firstinspires.ftc.teamcode.subsystems.drive.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.flowerRamp.FlowerRampSubsystem;
@@ -53,7 +50,7 @@ public abstract class Robot extends LinearOpMode {
     public List<LynxModule> hubs;
     public static boolean isShooterReady = false;
 
-    public static Pose2d shootingPosition = new Pose2d(-15, -64, Rotation2d.fromDegrees(90));
+
 
     public void initialize(){
         CommandScheduler.getInstance().reset();
@@ -88,7 +85,7 @@ public abstract class Robot extends LinearOpMode {
         for (LynxModule hub : hubs) {
             hub.clearBulkCache();
         }
-        PositionConstants.rightGoalIsUp = !(pinpoint.getTranslation().getY() > 5);
+        StaticValues.rightGoalIsUp = !(pinpoint.getTranslation().getY() > 5);
         pose = pinpoint.getPose();
         CommandScheduler.getInstance().run();
         telemetry.addData("Loop Time", loopTime);
@@ -104,11 +101,11 @@ public abstract class Robot extends LinearOpMode {
         telemetry.addData("pinpoint heading", pose.getHeading());
 
         telemetry.addData("----GOAL----", "");
-        double distanceToGoal = pinpoint.getPose().getTranslation().getDistance(PositionConstants.getGoalPose().getTranslation());
-        telemetry.addData("goalXPosition", PositionConstants.getGoalPose().getX());
-        telemetry.addData("goalYPosition", PositionConstants.getGoalPose().getY());
-        telemetry.addData("goalXOffset", PositionConstants.goalXOffset);
-        telemetry.addData("goalYOffset", PositionConstants.goalYOffset);
+        double distanceToGoal = pinpoint.getPose().getTranslation().getDistance(StaticValues.getGoalPose().getTranslation());
+        telemetry.addData("goalXPosition", StaticValues.getGoalPose().getX());
+        telemetry.addData("goalYPosition", StaticValues.getGoalPose().getY());
+        telemetry.addData("goalXOffset", StaticValues.goalXOffset);
+        telemetry.addData("goalYOffset", StaticValues.goalYOffset);
         telemetry.addData("distance to goal", distanceToGoal);
 
         telemetry.addData("----SHOOTER----", "");
@@ -137,15 +134,5 @@ public abstract class Robot extends LinearOpMode {
         while(!(vision.aprilTag.isStreaming()||timer.milliseconds()>670));
         telemetry.addData("Camera has been initialized correctly: ", vision.aprilTag.waitForSetExposure(67,67));
         telemetry.update();
-    }
-
-    public void shootRightGoal(){
-        shootingPosition = new Pose2d(-15, -64, Rotation2d.fromDegrees(90));
-    }
-    public void shootingLeftGoal(){
-        shootingPosition = new Pose2d(-37, 56, Rotation2d.fromDegrees(-90));
-    }
-    public Pose2d getShootingPosition(){
-        return shootingPosition;
     }
 }

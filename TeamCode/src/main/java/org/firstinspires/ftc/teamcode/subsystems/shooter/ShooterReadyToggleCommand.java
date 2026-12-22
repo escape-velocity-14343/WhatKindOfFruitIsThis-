@@ -1,11 +1,10 @@
 package org.firstinspires.ftc.teamcode.subsystems.shooter;
 
-import com.arcrobotics.ftclib.command.CommandBase;
 import com.arcrobotics.ftclib.command.ConditionalCommand;
 import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 
-import org.firstinspires.ftc.teamcode.Robot;
+import org.firstinspires.ftc.teamcode.subsystems.robot.Robot;
 
 public class ShooterReadyToggleCommand extends SequentialCommandGroup {
     public ShooterReadyToggleCommand(){

@@ -1,35 +1,19 @@
 package org.firstinspires.ftc.teamcode;
 
-import static dev.nextftc.units.Units.Degrees;
-import static dev.nextftc.units.Units.RotationsPerMinute;
-
-import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
-import com.acmerobotics.dashboard.message.redux.ReceiveGamepadState;
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-import com.arcrobotics.ftclib.command.CommandScheduler;
 import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.button.Trigger;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
-import com.arcrobotics.ftclib.geometry.Pose2d;
-import com.arcrobotics.ftclib.geometry.Rotation2d;
-import com.arcrobotics.ftclib.geometry.Translation2d;
-import com.qualcomm.hardware.lynx.LynxModule;
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.IMU;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 //import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 //import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
 //import org.firstinspires.ftc.teamcode.subsystems.vision.VisionSubsystem;
 
-import gay.zharel.fateweaver.telemetry.Fate;
-
-import org.firstinspires.ftc.teamcode.subsystems.PositionConstants;
+import org.firstinspires.ftc.teamcode.subsystems.commandGroups.ForceShootCommandGroup;
+import org.firstinspires.ftc.teamcode.subsystems.robot.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.commandGroups.DefaultAutoShootCommandGroup;
 import org.firstinspires.ftc.teamcode.subsystems.commandGroups.IntakeCommandGroup;
 import org.firstinspires.ftc.teamcode.subsystems.commandGroups.NectarModeCommandGroup;
@@ -37,25 +21,14 @@ import org.firstinspires.ftc.teamcode.subsystems.commandGroups.PollenModeCommand
 import org.firstinspires.ftc.teamcode.subsystems.commandGroups.RejectCommandGroup;
 import org.firstinspires.ftc.teamcode.subsystems.commandGroups.ShootCommandGroup;
 import org.firstinspires.ftc.teamcode.subsystems.drive.DefaultDriveCommand;
-import org.firstinspires.ftc.teamcode.subsystems.flowerRamp.FlowerRampSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.flowerRamp.RampToggleCommandGroup;
 import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeMaxCommand;
 import org.firstinspires.ftc.teamcode.subsystems.pinpoint.PinpointRelocalize;
-import org.firstinspires.ftc.teamcode.subsystems.pinpoint.PinpointSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.drive.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterReadyToggleCommand;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.rail.RailPollenCommand;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.turret.TurretLock;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.turret.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.turret.TurretUnlock;
-import org.firstinspires.ftc.teamcode.subsystems.transfer.TransferSubsystem;
 //import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.rail.RailSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.vision.VisionSubsystem;
-
-import java.util.List;
 
 
 @Config
@@ -91,9 +64,8 @@ public class CompetitionTeleOp extends Robot {
         //intake reverse
         controller.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(new RejectCommandGroup(intake, transfer)).whenReleased(new IntakeCommandGroup(intake, transfer));
 
-        //intake max
-        new Trigger(()->gamepad1.left_trigger > 0.5).whileActiveOnce(new IntakeMaxCommand(intake)).whenInactive(new IntakeCommandGroup(intake, transfer));
-
+        //force shoot
+        new Trigger(()->gamepad1.left_trigger > 0.5).whileActiveContinuous(new ForceShootCommandGroup(intake, transfer)).whenInactive(new DefaultAutoShootCommandGroup(intake, transfer, shooter, () -> isShooterReady, () -> pinpoint.getPose().getX(), () -> pinpoint.getPose().getY()));
         //shoot
         new Trigger(()->gamepad1.right_trigger > 0.5).whileActiveContinuous(new ShootCommandGroup(intake, transfer, shooter)).whenInactive(new DefaultAutoShootCommandGroup(intake, transfer, shooter, () -> isShooterReady, () -> pinpoint.getPose().getX(), () -> pinpoint.getPose().getY()));
         operator.getGamepadButton(GamepadKeys.Button.X).whenPressed(new ShooterReadyToggleCommand());

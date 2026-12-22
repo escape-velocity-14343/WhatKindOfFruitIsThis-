@@ -1,21 +1,15 @@
-package org.firstinspires.ftc.teamcode.subsystems;
+package org.firstinspires.ftc.teamcode.subsystems.robot;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.arcrobotics.ftclib.geometry.Pose2d;
 import com.arcrobotics.ftclib.geometry.Rotation2d;
-import com.arcrobotics.ftclib.geometry.Transform2d;
 import com.arcrobotics.ftclib.geometry.Translation2d;
-
-import java.util.Arrays;
-
-import gay.zharel.fateweaver.schemas.CustomStructSchema;
-import gay.zharel.fateweaver.schemas.DoubleSchema;
 
 /**
  * COORDINATE SYSTEM: FROM DRIVER POV, +X IS FORWARD, +Y IS LEFT
  */
 @Config
-public class PositionConstants {
+public class StaticValues {
     public static double goalX = -12.742;  // -12.75
     public static double goalY = 16.05;
 
@@ -39,4 +33,31 @@ public class PositionConstants {
      */
     public static Translation2d TURRET_OFFSET = new Translation2d(0, 0);
 
+    //------auto------
+    //intake positions
+    private static boolean[] usedIntake = {false, false, false};
+    public static void useIntake(int i){
+        usedIntake[i] = true;
+    }
+    public static boolean intakeAvailable(int i){
+        return usedIntake[i];
+    }
+
+    //shooting position
+    private static Pose2d rightShootingPosition = new Pose2d(-15, -64, Rotation2d.fromDegrees(90));
+    private static Pose2d leftShootingPosition = new Pose2d(-37, 56, Rotation2d.fromDegrees(-90));
+    private static boolean isShootingRight = true;
+    public static Pose2d getShootingPosition(){
+        if(isShootingRight){
+            return rightShootingPosition;
+        } else{
+            return leftShootingPosition;
+        }
+    }
+    public static void shootRight(){
+        isShootingRight = true;
+    }
+    public static void shootLeft(){
+        isShootingRight = false;
+    }
 }
