@@ -42,7 +42,7 @@ import java.util.List;
 @Config
 @TeleOp(name = "TeleOp")
 public class CompetitionTeleOp extends LinearOpMode {
-    public static double shooterVelocity = 2400.0;
+    public static double shooterVelocity = 6000.0;
     public static double intakePhasePeriodSeconds = -100;
     public static double intakePhaseSeconds = 10;
     boolean isDown = false;
@@ -53,7 +53,7 @@ public class CompetitionTeleOp extends LinearOpMode {
     public static double autoshootMinDistance = 10.0;
     public static boolean isPollen = true;
 
-    //public static double flywheelVelocity
+    //public static double flywheelVelocity = 3000;
 
     public static double nectarTurretOffset = 7;
 
@@ -77,7 +77,7 @@ public class CompetitionTeleOp extends LinearOpMode {
         PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
         FlowerRampSubsystem spool = new FlowerRampSubsystem(hardwareMap);
         //ColorSensorSubsystem colorSensor = new ColorSensorSubsystem(hardwareMap);
-        VisionSubsystem vision = new VisionSubsystem(hardwareMap, pinpoint, telemetry, team, shooter.turret);
+        //VisionSubsystem vision = new VisionSubsystem(hardwareMap, pinpoint, telemetry, team, shooter.turret);
 
         MecanumDriveSubsystem drive = new MecanumDriveSubsystem(hardwareMap, () -> pinpoint.getHeading().getRadians());
         IMU.Parameters params = new IMU.Parameters(new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD, RevHubOrientationOnRobot.UsbFacingDirection.LEFT));
@@ -198,6 +198,7 @@ public class CompetitionTeleOp extends LinearOpMode {
                 }
 
                 //shooter.update(pinpoint.getPose(), pinpoint.getVelocityBetter());
+                transfer.transfer();
                 if (Math.abs(shooter.flywheel.getCurrentVelocity().into(RotationsPerMinute) - shooter.flywheel.getCurrentTargetVelocity().into(RotationsPerMinute)) < 280){
                     transfer.transfer();
                     /*
@@ -214,7 +215,7 @@ public class CompetitionTeleOp extends LinearOpMode {
 
                 }
                 else {
-                    transfer.off();
+                    //transfer.off();
                 }
             }
             else if (gamepad1.left_trigger > 0.5) {
@@ -302,7 +303,9 @@ public class CompetitionTeleOp extends LinearOpMode {
                 //TurretSubsystem.offsetDegrees = TurretSubsystem.offsetDegreesStatic - nectarTurretOffset;
             }
 
-            shooter.update(pinpoint.getPose(), pinpoint.getVelocityBetter());
+            //shooter.update(pinpoint.getPose(), pinpoint.getVelocityBetter());
+            telemetry.addData("shooterVelocity", shooterVelocity);
+            shooter.flywheel.setTargetVelocity(RotationsPerMinute.of(shooterVelocity));
 
             Fate.log("Util/LoopMs", loopTime.milliseconds());
             loopTime.reset();
@@ -313,9 +316,11 @@ public class CompetitionTeleOp extends LinearOpMode {
             //    rail.pollen();
             //}
 
+            /*
             telemetry.addData("redHiveState", vision.aprilTag.redHiveState);
             telemetry.addData("blueHiveState", vision.aprilTag.blueHiveState);
             vision.aprilTag.periodic();
+            */
 
             shooter.flywheel.periodic();
 

@@ -67,12 +67,15 @@ public class ShooterTuner extends LinearOpMode {
 
             CommandScheduler.getInstance().run();
 
+            /*
             if (FlywheelSubsystem.config.mode == FlywheelBaseSubsystem.FlywheelMode.POWER_ONLY) {
                 shooter.flywheel.setPower(flywheelPowerOrRpm);
             } else {
                 shooter.flywheel.setTargetVelocity(RotationsPerMinute.of(flywheelPowerOrRpm));
                 telemetry.addData("flywheel", "ok");
             }
+            */
+            shooter.flywheel.setPower(flywheelPowerOrRpm);
 
             if (enableIntakeTransfer) {
                 intake.on();

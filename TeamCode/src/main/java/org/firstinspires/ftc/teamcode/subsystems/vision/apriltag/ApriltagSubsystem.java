@@ -76,6 +76,8 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
     PinpointSubsystem pinpointSubsystem;
     TurretSubsystem turret;
 
+    public double turretOffset = 1.1527559; // distance between turret center and robot center (inches)
+
     private int counter = 0;
 
     public ArrayList<Pose2d> poses = new ArrayList<>();
@@ -226,10 +228,24 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
 
     public Pose2d getRobotPose(AprilTagDetection detection) {
         Pose3D robotPoseMinusTurret = detection.robotPose;
-        double turretAngle = turret.getDegrees();
+        double minusTurretRobotX = robotPoseMinusTurret.getPosition().x;
+        double minusTurretRobotY = robotPoseMinusTurret.getPosition().y;
+        double turretHeadingDegrees = robotPoseMinusTurret.getOrientation().getYaw(AngleUnit.DEGREES);
+        double turretHeadingRadians = Math.toRadians(turretHeadingDegrees);
 
-        double robotYaw = robotPoseMinusTurret.getOrientation().getYaw(AngleUnit.DEGREES) + turretAngle;
+        double turretAngleDegrees = turret.getDegrees();
+        double turretAngleRadians = Math.toRadians(turretAngleDegrees);
 
-        return new Pose2d(robotPoseMinusTurret.getPosition().x, robotPoseMinusTurret.getPosition().y, Rotation2d.fromDegrees(robotYaw));
+        double turretCenterX = minusTurretRobotX - ( turretOffset * Math.cos(turretHeadingRadians) );
+        double turretCenterY = minusTurretRobotY - ( turretOffset * Math.sin(turretHeadingRadians) );
+
+        double dx = minusTurretRobotX - turretCenterX;
+        double dy = minusTurretRobotY - turretCenterY;
+        double robotX = (dx * Math.cos(turretAngleRadians)) - (dy * Math.sin(turretAngleRadians)) + turretCenterX;
+        double robotY = (dx * Math.sin(turretAngleRadians)) + (dy * Math.cos(turretAngleRadians)) + turretCenterY;
+
+        double robotYaw = turretHeadingDegrees + turretAngleDegrees;
+
+        return new Pose2d(robotX, robotY, Rotation2d.fromDegrees(robotYaw));
     }
 }
