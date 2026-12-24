@@ -14,7 +14,6 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.subsystems.drive.DefaultGoToPointCommand;
 import org.firstinspires.ftc.teamcode.subsystems.drive.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.flowerRamp.FlowerRampSubsystem;
@@ -37,7 +36,6 @@ public abstract class Robot extends LinearOpMode {
     public IntakeSubsystem intake;
     public FlowerRampSubsystem ramp;
     public VisionSubsystem vision;
-    public static Telemetry telemetry;
     public PinpointSubsystem pinpoint;
     public DefaultGoToPointCommand toPoint;
     public MecanumDriveSubsystem drive;
@@ -71,10 +69,8 @@ public abstract class Robot extends LinearOpMode {
         rail.pollen();
         shooter.turret.setDegrees(0);
 
-        List<LynxModule> hubs = hardwareMap.getAll(LynxModule.class);
-        for (LynxModule hub : hubs) {
-            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
-        }
+        hubs = hardwareMap.getAll(LynxModule.class);
+        hubs.get(0).setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
 
         IMU.Parameters params = new IMU.Parameters(new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD, RevHubOrientationOnRobot.UsbFacingDirection.LEFT));
         IMU imu = hardwareMap.get(IMU.class, "imu");
@@ -122,9 +118,6 @@ public abstract class Robot extends LinearOpMode {
         vision.aprilTag.end();
     }
 
-    public static Telemetry getTelemetry(){
-        return telemetry;
-    }
     public static Pose2d getPose(){
         return pose;
     }

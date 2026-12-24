@@ -5,6 +5,8 @@ import android.util.Log;
 import com.arcrobotics.ftclib.command.CommandBase;
 import com.arcrobotics.ftclib.geometry.Pose2d;
 
+import java.util.List;
+import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 public class GoToPointWithDefaultCommand extends CommandBase {
@@ -29,7 +31,11 @@ public class GoToPointWithDefaultCommand extends CommandBase {
         this.gtpc = gtpc;
         this.tol = tol;
         this.hTol = hTol;
+    }
 
+    public GoToPointWithDefaultCommand(List<Pose2d> options, IntSupplier indexSupplier, DefaultGoToPointCommand gtpc){
+        this.target = options.get(indexSupplier.getAsInt());
+        this.gtpc = gtpc;
     }
 
     public GoToPointWithDefaultCommand(Supplier<Pose2d> targetSupplier, DefaultGoToPointCommand gtpc) {

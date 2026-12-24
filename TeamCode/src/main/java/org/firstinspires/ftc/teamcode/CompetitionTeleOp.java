@@ -13,6 +13,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 //import org.firstinspires.ftc.teamcode.subsystems.vision.VisionSubsystem;
 
 import org.firstinspires.ftc.teamcode.subsystems.commandGroups.ForceShootCommandGroup;
+import org.firstinspires.ftc.teamcode.subsystems.intake.DefaultIntakeOnCommand;
+import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeOnCommand;
 import org.firstinspires.ftc.teamcode.subsystems.robot.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.commandGroups.DefaultAutoShootCommandGroup;
 import org.firstinspires.ftc.teamcode.subsystems.commandGroups.IntakeCommandGroup;
@@ -29,6 +31,7 @@ import org.firstinspires.ftc.teamcode.subsystems.shooter.turret.TurretLock;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.turret.TurretUnlock;
 //import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.transfer.TransferOnCommand;
 
 
 @Config
@@ -52,6 +55,12 @@ public class CompetitionTeleOp extends Robot {
         ShooterSubsystem.isAuton = false;
         shooter.setPollenSupplier(rail::getIsPollen);
 
+        //intake
+        intake.setDefaultCommand(new DefaultIntakeOnCommand(
+                intake,
+                transfer
+        ));
+
         //ramp
         controller.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(new RampToggleCommandGroup(ramp));
 
@@ -62,7 +71,7 @@ public class CompetitionTeleOp extends Robot {
         operator.getGamepadButton(GamepadKeys.Button.B).whenPressed(new NectarModeCommandGroup(rail, transfer));
 
         //intake reverse
-        controller.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(new RejectCommandGroup(intake, transfer)).whenReleased(new IntakeCommandGroup(intake, transfer));
+        new Trigger(()->gamepad1.left_bumper).whileActiveContinuous(new RejectCommandGroup(intake, transfer));
 
         //force shoot
         new Trigger(()->gamepad1.left_trigger > 0.5).whileActiveContinuous(new ForceShootCommandGroup(intake, transfer)).whenInactive(new DefaultAutoShootCommandGroup(intake, transfer, shooter, () -> isShooterReady, () -> pinpoint.getPose().getX(), () -> pinpoint.getPose().getY()));
@@ -91,6 +100,7 @@ public class CompetitionTeleOp extends Robot {
         waitForStart();
         while (opModeIsActive()) {
 //            telemetry.addData("autoShooting", shootReady);
+            update();
             shooter.update(pinpoint.getPose(), pinpoint.getVelocityBetter());
             telemetry.addData("redHiveState", vision.aprilTag.redHiveState);
             telemetry.addData("blueHiveState", vision.aprilTag.blueHiveState);

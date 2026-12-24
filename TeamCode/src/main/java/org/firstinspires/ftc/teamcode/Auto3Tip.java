@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import com.arcrobotics.ftclib.command.CommandScheduler;
 import com.arcrobotics.ftclib.command.ConditionalCommand;
 import com.arcrobotics.ftclib.command.InstantCommand;
+import com.arcrobotics.ftclib.command.LogCatCommand;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
 import com.arcrobotics.ftclib.geometry.Pose2d;
@@ -12,20 +13,18 @@ import org.firstinspires.ftc.teamcode.subsystems.robot.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.robot.StaticValues;
 import org.firstinspires.ftc.teamcode.subsystems.commandGroups.ShootCommandGroup;
 import org.firstinspires.ftc.teamcode.subsystems.drive.DefaultGoToPointCommand;
-import org.firstinspires.ftc.teamcode.subsystems.drive.DriveShortestPathCommand;
+import org.firstinspires.ftc.teamcode.subsystems.drive.CalcShortestPathCommand;
 import org.firstinspires.ftc.teamcode.subsystems.drive.GoToPointWithDefaultCommand;
 import org.firstinspires.ftc.teamcode.subsystems.flowerRamp.LowerRampCommand;
 import org.firstinspires.ftc.teamcode.subsystems.flowerRamp.RaiseRampCommand;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterConstants;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.transfer.TransferOffCommand;
 import org.firstinspires.ftc.teamcode.subsystems.vision.apriltag.DefaultTipDetectionCommand;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public abstract class Auto3Tip extends Robot {
-    DefaultGoToPointCommand toPoint;
     public static double intakePhaseSeconds = 10;
 
     public void run(boolean isRed) throws InterruptedException {
@@ -44,23 +43,77 @@ public abstract class Auto3Tip extends Robot {
                 new Pose2d(-25, 48, Rotation2d.fromDegrees(90)),
                 new Pose2d(-45, -25, Rotation2d.fromDegrees(90))
         ));
+        toPoint = new DefaultGoToPointCommand(drive, pinpoint, new Pose2d(-15, -64, Rotation2d.fromDegrees(90)));
+        pinpoint.setPose(new Pose2d(-17.2, -63.6, Rotation2d.fromDegrees(90)));
+        drive.setDefaultCommand(toPoint);
 
 
-        vision.aprilTag.setDefaultCommand(new DefaultTipDetectionCommand(vision));
+        vision.setDefaultCommand(new DefaultTipDetectionCommand(vision));
         CommandScheduler.getInstance().schedule(
                 new SequentialCommandGroup(
                         new WaitCommand(0).andThen(
                                 new ShootCommandGroup(intake, transfer, shooter, 2000).alongWith(new InstantCommand(() -> toPoint.maxTranslationPower = 0.6)),
 
-                                new DriveShortestPathCommand(pinpoint.getPose(),options, middles, StaticValues.getShootingPosition(), toPoint, ramp),
+                                new CalcShortestPathCommand(pinpoint.getPose(),options, middles, StaticValues.getShootingPosition(), toPoint, ramp),
+                                new ConditionalCommand(
+                                        new SequentialCommandGroup(
+                                                new GoToPointWithDefaultCommand(middles, StaticValues::getIntakeIndex, toPoint),
+                                                new WaitCommand(500),
+                                                new LowerRampCommand(ramp),
+                                                new GoToPointWithDefaultCommand(options, StaticValues::getIntakeIndex, toPoint),
+                                                new WaitCommand(1000),
+                                                new GoToPointWithDefaultCommand(middles, StaticValues::getIntakeIndex, toPoint),
+                                                new WaitCommand(500),
+                                                new RaiseRampCommand(ramp)
+                                        ),
+                                        new SequentialCommandGroup(
+                                                new GoToPointWithDefaultCommand(options, StaticValues::getIntakeIndex, toPoint),
+                                                new WaitCommand(1000)
+                                        ),
+                                        () -> StaticValues.getIntakeIndex() == 1 | StaticValues.getIntakeIndex() == 2
+                                ),
                                 new GoToPointWithDefaultCommand(StaticValues.getShootingPosition(), toPoint),
                                 new ShootCommandGroup(intake, transfer, shooter, 2000),
 
-                                new DriveShortestPathCommand(pinpoint.getPose(),options, middles, StaticValues.getShootingPosition(), toPoint, ramp),
+                                new CalcShortestPathCommand(pinpoint.getPose(),options, middles, StaticValues.getShootingPosition(), toPoint, ramp),
+                                new ConditionalCommand(
+                                        new SequentialCommandGroup(
+                                                new GoToPointWithDefaultCommand(middles, StaticValues::getIntakeIndex, toPoint),
+                                                new WaitCommand(500),
+                                                new LowerRampCommand(ramp),
+                                                new GoToPointWithDefaultCommand(options, StaticValues::getIntakeIndex, toPoint),
+                                                new WaitCommand(1000),
+                                                new GoToPointWithDefaultCommand(middles, StaticValues::getIntakeIndex, toPoint),
+                                                new WaitCommand(500),
+                                                new RaiseRampCommand(ramp)
+                                        ),
+                                        new SequentialCommandGroup(
+                                                new GoToPointWithDefaultCommand(options, StaticValues::getIntakeIndex, toPoint),
+                                                new WaitCommand(1000)
+                                        ),
+                                        () -> StaticValues.getIntakeIndex() == 1 | StaticValues.getIntakeIndex() == 2
+                                ),
                                 new GoToPointWithDefaultCommand(StaticValues.getShootingPosition(), toPoint),
                                 new ShootCommandGroup(intake, transfer, shooter, 2000),
 
-                                new DriveShortestPathCommand(pinpoint.getPose(),options, middles, StaticValues.getShootingPosition(), toPoint, ramp),
+                                new CalcShortestPathCommand(pinpoint.getPose(),options, middles, StaticValues.getShootingPosition(), toPoint, ramp),
+                                new ConditionalCommand(
+                                        new SequentialCommandGroup(
+                                                new GoToPointWithDefaultCommand(middles, StaticValues::getIntakeIndex, toPoint),
+                                                new WaitCommand(500),
+                                                new LowerRampCommand(ramp),
+                                                new GoToPointWithDefaultCommand(options, StaticValues::getIntakeIndex, toPoint),
+                                                new WaitCommand(1000),
+                                                new GoToPointWithDefaultCommand(middles, StaticValues::getIntakeIndex, toPoint),
+                                                new WaitCommand(500),
+                                                new RaiseRampCommand(ramp)
+                                        ),
+                                        new SequentialCommandGroup(
+                                                new GoToPointWithDefaultCommand(options, StaticValues::getIntakeIndex, toPoint),
+                                                new WaitCommand(1000)
+                                        ),
+                                        () -> StaticValues.getIntakeIndex() == 1 | StaticValues.getIntakeIndex() == 2
+                                ),
                                 new GoToPointWithDefaultCommand(StaticValues.getShootingPosition(), toPoint),
                                 new ShootCommandGroup(intake, transfer, shooter, 2000)
 //
@@ -131,7 +184,7 @@ public abstract class Auto3Tip extends Robot {
                         ).withTimeout(28000),
                         new GoToPointWithDefaultCommand(new Pose2d(-61, 25, Rotation2d.fromDegrees(-90)), toPoint, 1.0, 5.0)
                 ));
-
+        waitForStart();
         while (opModeIsActive()){
             update();
             shooter.update(pinpoint.getPose(), pinpoint.getVelocityBetter());

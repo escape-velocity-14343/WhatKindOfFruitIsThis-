@@ -22,7 +22,6 @@ public class TurretSubsystem {
 
     public static double gearRatio = -20.0 / 15.0;
 
-
     public boolean man_lock = false;
 
     public TurretSubsystem(HardwareMap hardwareMap, Telemetry telemetry) {
@@ -47,7 +46,7 @@ public class TurretSubsystem {
     public void setDegrees(double degrees){
         Log.println(Log.INFO, "turret", "input degrees: " + degrees);
         //double pos = (degrees + offsetDegrees)/(360.0 * gearRatio);
-        double pos = (-degrees + offsetDegrees) / 360.0;
+        double pos = (degrees + offsetDegrees) / 360.0;
         pos = pos % (1.0);
         if (pos < 0) {
             pos += 1.0;
@@ -113,7 +112,8 @@ public class TurretSubsystem {
         }
 
         setPos((degrees + offsetDegrees)/(360.0 * gearRatio));
-        telemetry.addData("degrees being set", (degrees + offsetDegrees)/(360.0 * gearRatio));
+        telemetry.addData("degrees being set", (degrees +
+offsetDegrees)/(360.0 * gearRatio));
     }
 
     public double getDegrees(){

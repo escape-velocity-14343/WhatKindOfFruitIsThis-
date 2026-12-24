@@ -33,20 +33,23 @@ public class StaticValues {
      */
     public static Translation2d TURRET_OFFSET = new Translation2d(0, 0);
 
-    //------auto------
+//-----------auto-----------
     //intake positions
     private static boolean[] usedIntake = {false, false, false};
+    private static int intakeIndex = 0;
+    private static Pose2d rightShootingPosition = new Pose2d(-15, -64, Rotation2d.fromDegrees(90));
+    private static Pose2d leftShootingPosition = new Pose2d(-37, 56, Rotation2d.fromDegrees(-90));
+    private static boolean isShootingRight = true;
     public static void useIntake(int i){
         usedIntake[i] = true;
+        intakeIndex = i;
     }
-    public static boolean intakeAvailable(int i){
+    public static boolean isintakeAvailable(int i){
         return usedIntake[i];
     }
 
     //shooting position
-    private static Pose2d rightShootingPosition = new Pose2d(-15, -64, Rotation2d.fromDegrees(90));
-    private static Pose2d leftShootingPosition = new Pose2d(-37, 56, Rotation2d.fromDegrees(-90));
-    private static boolean isShootingRight = true;
+
     public static Pose2d getShootingPosition(){
         if(isShootingRight){
             return rightShootingPosition;
@@ -60,4 +63,10 @@ public class StaticValues {
     public static void shootLeft(){
         isShootingRight = false;
     }
+
+    //intake position
+    public static int getIntakeIndex(){
+        return intakeIndex;
+    }
+
 }

@@ -58,7 +58,7 @@ public class IntakeSubsystem extends SubsystemBase {
         setPower(0.0);
     }
     public void reverse() {
-        setPower(-0.7);
+        setPower(-1);
     }
     public void down() {
         setPivot(PivotState.DOWN);

@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystems.commandGroups;
 import static dev.nextftc.units.Units.RotationsPerMinute;
 
 import com.arcrobotics.ftclib.command.CommandBase;
+import com.arcrobotics.ftclib.command.CommandScheduler;
 import com.arcrobotics.ftclib.command.ConditionalCommand;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 
@@ -41,9 +42,9 @@ public class DefaultAutoShootCommandGroup extends CommandBase {
     @Override
     public void execute() {
         if (Math.abs(y.getAsDouble()) > Math.abs(x.getAsDouble()) * 1.8 + 2 && Math.abs(shooter.flywheel.getCurrentVelocity().into(RotationsPerMinute) - shooter.flywheel.getCurrentTargetVelocity().into(RotationsPerMinute)) < 280 && isShooterReady.getAsBoolean()){
-            new IntakeMaxCommand(intake).alongWith(new TransferOnCommand(transfer));
-        } else{
-            new IntakeOnCommand(intake).alongWith(new TransferOffCommand(transfer));
+            CommandScheduler.getInstance().schedule(
+                    new IntakeMaxCommand(intake).alongWith(new TransferOnCommand(transfer))
+            );
         }
     }
 }
