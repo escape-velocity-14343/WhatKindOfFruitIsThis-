@@ -37,14 +37,14 @@ public class StaticValues {
     //intake positions
     private static boolean[] usedIntake = {false, false, false};
     private static int intakeIndex = 0;
-    private static Pose2d rightShootingPosition = new Pose2d(-15, -64, Rotation2d.fromDegrees(90));
-    private static Pose2d leftShootingPosition = new Pose2d(-37, 56, Rotation2d.fromDegrees(-90));
+    private final static Pose2d rightShootingPosition = new Pose2d(-15, -64, Rotation2d.fromDegrees(90));
+    private final static Pose2d leftShootingPosition = new Pose2d(-37, 56, Rotation2d.fromDegrees(-90));
     private static boolean isShootingRight = true;
     public static void useIntake(int i){
         usedIntake[i] = true;
         intakeIndex = i;
     }
-    public static boolean isintakeAvailable(int i){
+    public static boolean isUsed(int i){
         return usedIntake[i];
     }
 

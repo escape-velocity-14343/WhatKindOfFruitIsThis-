@@ -54,7 +54,7 @@ public abstract class Auto3Tip extends Robot {
                         new WaitCommand(0).andThen(
                                 new ShootCommandGroup(intake, transfer, shooter, 2000).alongWith(new InstantCommand(() -> toPoint.maxTranslationPower = 0.6)),
 
-                                new CalcShortestPathCommand(pinpoint.getPose(),options, middles, StaticValues.getShootingPosition(), toPoint, ramp),
+                                new CalcShortestPathCommand(() -> pinpoint.getPose(),options, middles, StaticValues.getShootingPosition()),
                                 new ConditionalCommand(
                                         new SequentialCommandGroup(
                                                 new GoToPointWithDefaultCommand(middles, StaticValues::getIntakeIndex, toPoint),
@@ -75,7 +75,7 @@ public abstract class Auto3Tip extends Robot {
                                 new GoToPointWithDefaultCommand(StaticValues.getShootingPosition(), toPoint),
                                 new ShootCommandGroup(intake, transfer, shooter, 2000),
 
-                                new CalcShortestPathCommand(pinpoint.getPose(),options, middles, StaticValues.getShootingPosition(), toPoint, ramp),
+                                new CalcShortestPathCommand(() -> pinpoint.getPose(),options, middles, StaticValues.getShootingPosition()),
                                 new ConditionalCommand(
                                         new SequentialCommandGroup(
                                                 new GoToPointWithDefaultCommand(middles, StaticValues::getIntakeIndex, toPoint),
@@ -96,7 +96,7 @@ public abstract class Auto3Tip extends Robot {
                                 new GoToPointWithDefaultCommand(StaticValues.getShootingPosition(), toPoint),
                                 new ShootCommandGroup(intake, transfer, shooter, 2000),
 
-                                new CalcShortestPathCommand(pinpoint.getPose(),options, middles, StaticValues.getShootingPosition(), toPoint, ramp),
+                                new CalcShortestPathCommand(() -> pinpoint.getPose(),options, middles, StaticValues.getShootingPosition()),
                                 new ConditionalCommand(
                                         new SequentialCommandGroup(
                                                 new GoToPointWithDefaultCommand(middles, StaticValues::getIntakeIndex, toPoint),
