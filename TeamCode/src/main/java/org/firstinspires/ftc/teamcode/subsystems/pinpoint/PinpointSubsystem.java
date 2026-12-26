@@ -38,6 +38,8 @@ public class PinpointSubsystem extends SubsystemBase {
     // inches
     public static double xEncOffset = -4;
     public static double yEncOffset = -5.5;
+    private double appliedXOffset = Double.NaN;
+    private double appliedYOffset = Double.NaN;
 
     protected    Pose2D lastGoodPose = new Pose2D(INCH, 0, 0, AngleUnit.DEGREES, 0);
     public long currentTimestamp = 0;
@@ -63,6 +65,8 @@ public class PinpointSubsystem extends SubsystemBase {
                         ? GoBildaPinpointDriver.EncoderDirection.REVERSED
                         : GoBildaPinpointDriver.EncoderDirection.FORWARD);
         pinpoint.setOffsets(xEncOffset, yEncOffset, INCH);
+        appliedXOffset = xEncOffset;
+        appliedYOffset = yEncOffset;
         // reset();
         deviceStatus = pinpoint.getDeviceStatus();
         //fieldDrawing = new FieldDrawing();
@@ -74,8 +78,12 @@ public class PinpointSubsystem extends SubsystemBase {
 
     @Override
     public void periodic() {
-        //TODO: for testing only
-        pinpoint.setOffsets(xEncOffset, yEncOffset, INCH);
+        // setOffsets sends two I2C writes. Only resend when Dashboard tuning changes them.
+        if (xEncOffset != appliedXOffset || yEncOffset != appliedYOffset) {
+            pinpoint.setOffsets(xEncOffset, yEncOffset, INCH);
+            appliedXOffset = xEncOffset;
+            appliedYOffset = yEncOffset;
+        }
         pinpoint.update();
         if (Double.isNaN(pinpoint.getPosX(INCH))
                 || Double.isNaN(pinpoint.getPosY(INCH))

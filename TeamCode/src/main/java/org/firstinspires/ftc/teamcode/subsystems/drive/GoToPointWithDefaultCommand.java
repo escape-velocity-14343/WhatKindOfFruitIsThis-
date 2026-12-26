@@ -34,7 +34,8 @@ public class GoToPointWithDefaultCommand extends CommandBase {
     }
 
     public GoToPointWithDefaultCommand(List<Pose2d> options, IntSupplier indexSupplier, DefaultGoToPointCommand gtpc){
-        this.target = options.get(indexSupplier.getAsInt());
+        useTargetSupplier = true;
+        targetSupplier = () -> options.get(indexSupplier.getAsInt());
         this.gtpc = gtpc;
     }
 
@@ -48,14 +49,23 @@ public class GoToPointWithDefaultCommand extends CommandBase {
         useTargetSupplier = true;
         this.targetSupplier = targetSupplier;
         this.gtpc = gtpc;
-        gtpc.setTolerances(tol, hTol);
+        if (gtpc instanceof PedroGoToPointCommand) {
+            this.tol = tol;
+            this.hTol = hTol;
+        } else {
+            gtpc.setTolerances(tol, hTol);
+        }
     }
 
     public void initialize(){
         if (useTargetSupplier) {
             target = targetSupplier.get();
         }
-        gtpc.setTolerances(tol, hTol);
+        if (gtpc instanceof PedroGoToPointCommand) {
+            gtpc.setTolerances(tol > 0 ? tol : 6.7, hTol > 0 ? hTol : 6.7);
+        } else {
+            gtpc.setTolerances(tol, hTol);
+        }
 
         gtpc.setTarget(target);
     }
@@ -72,7 +82,7 @@ public class GoToPointWithDefaultCommand extends CommandBase {
 
     @Override
     public boolean isFinished() {
-        gtpc.setTolerances(6.7, 6.7);
+        if (!(gtpc instanceof PedroGoToPointCommand)) gtpc.setTolerances(6.7, 6.7);
         return gtpc.isDone();
     }
 }

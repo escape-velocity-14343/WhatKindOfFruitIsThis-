@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.subsystems.robot.StaticValues;
 import org.firstinspires.ftc.teamcode.subsystems.drive.DefaultGoToPointCommand;
+import org.firstinspires.ftc.teamcode.subsystems.drive.PedroGoToPointCommand;
 import org.firstinspires.ftc.teamcode.subsystems.drive.GoToPointWithDefaultCommand;
 import org.firstinspires.ftc.teamcode.subsystems.drive.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.flowerRamp.FlowerRampSubsystem;
@@ -50,7 +51,7 @@ public class Auto_TOTES extends LinearOpMode {
 
         shooter.setPollenSupplier(rail::getIsPollen);
         drive = new MecanumDriveSubsystem(hardwareMap, () -> pinpoint.getHeading().getRadians());
-        toPoint = new DefaultGoToPointCommand(drive, pinpoint, new Pose2d(-31.2, 60.9, Rotation2d.fromDegrees(-90)));
+        toPoint = new PedroGoToPointCommand(hardwareMap, drive, pinpoint, new Pose2d(-31.2, 60.9, Rotation2d.fromDegrees(-90)));
         spool.raise();
         rail.pollen();
         shooter.turret.setDegrees(0);
@@ -282,7 +283,7 @@ public class Auto_TOTES extends LinearOpMode {
             StaticValues.rightGoalIsUp = !(pinpoint.getTranslation().getY() > 5);
             CommandScheduler.getInstance().run();
             shooter.update(pinpoint.getPose(), pinpoint.getVelocityBetter());
-            shooter.flywheel.periodic();
+            // CommandScheduler.run() already updates the flywheel once per cycle.
             telemetry.addData("flywheel TARGET velocity", shooter.flywheel.getCurrentTargetVelocity());
             telemetry.addData("flywheel REAL velocity", shooter.flywheel.getCurrentVelocity());
             telemetry.addData("auto offset", ShooterConstants.autoOffset);

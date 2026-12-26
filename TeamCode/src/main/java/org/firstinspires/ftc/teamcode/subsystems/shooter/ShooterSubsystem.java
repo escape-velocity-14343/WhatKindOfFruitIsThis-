@@ -28,7 +28,6 @@ import org.firstinspires.ftc.teamcode.util.TimestampedData;
 
 import java.util.Arrays;
 import java.util.function.BooleanSupplier;
-import java.util.stream.Collectors;
 
 import static dev.nextftc.units.Units.*;
 import static java.lang.Math.min;
@@ -153,8 +152,8 @@ public class ShooterSubsystem extends SubsystemBase {
         // this will auto-rotate the turret offset to be correct
         Pose2d turretPose = robotPose.plus(new Transform2d(StaticValues.TURRET_OFFSET, new Rotation2d()));
 
-        double shadowOffset = getGoalXOffset(turretPose);
-        shadowOffset = 0.0; // TURNING OFF SHADOW OFFSET FOR NOW ATTENTION YO REMOVE THIS LINE IF YOU WANT SOME SHADOW OFFSETS YO
+        // Shadow compensation is disabled. Skip the unused calculation in the aiming loop.
+        double shadowOffset = 0.0;
 
         StaticValues.goalXOffset = shadowOffset;
         StaticValues.goalYOffset = 0.0;
@@ -235,21 +234,11 @@ public class ShooterSubsystem extends SubsystemBase {
     }
 
     public void updateLuts() {
-        pollenVelocity.mX = Arrays.stream(pollenDistances).boxed().collect(Collectors.toList());
-        pollenVelocity.mY = Arrays.stream(pollenFlywheelRpms).boxed().collect(Collectors.toList());
-        pollenVelocity.createLUT();
-
-        pollenTOF.mX = Arrays.stream(pollenDistances).boxed().collect(Collectors.toList());
-        pollenTOF.mY = Arrays.stream(pollenTOFSeconds).boxed().collect(Collectors.toList());
-        pollenTOF.createLUT();
-
-        nectarVelocity.mX = Arrays.stream(nectarDistances).boxed().collect(Collectors.toList());
-        nectarVelocity.mY = Arrays.stream(nectarFlywheelRpms).boxed().collect(Collectors.toList());
-        nectarVelocity.createLUT();
-
-        nectarTOF.mX = Arrays.stream(nectarDistances).boxed().collect(Collectors.toList());
-        nectarTOF.mY = Arrays.stream(nectarTOFSeconds).boxed().collect(Collectors.toList());
-        nectarTOF.createLUT();
+        // Keep live tuning, without allocating lists and rebuilding four splines every loop.
+        pollenVelocity.update(pollenDistances, pollenFlywheelRpms);
+        pollenTOF.update(pollenDistances, pollenTOFSeconds);
+        nectarVelocity.update(nectarDistances, nectarFlywheelRpms);
+        nectarTOF.update(nectarDistances, nectarTOFSeconds);
     }
 
 }

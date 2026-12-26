@@ -22,6 +22,24 @@ public class TunableInterpLUT {
     public TunableInterpLUT() {
     }
 
+    /** Rebuild only after a tuning value changes, including edits within an existing array. */
+    public void update(double[] x, double[] y) {
+        boolean unchanged = mX.size() == x.length && mY.size() == y.length;
+        for (int i = 0; unchanged && i < x.length; i++) {
+            unchanged = Double.compare(mX.get(i), x[i]) == 0;
+        }
+        for (int i = 0; unchanged && i < y.length; i++) {
+            unchanged = Double.compare(mY.get(i), y[i]) == 0;
+        }
+        if (unchanged) return;
+
+        mX = new ArrayList<>(x.length);
+        mY = new ArrayList<>(y.length);
+        for (double value : x) mX.add(value);
+        for (double value : y) mY.add(value);
+        createLUT();
+    }
+
     public void add(double input, double output) {
         mX.add(input);
         mY.add(output);

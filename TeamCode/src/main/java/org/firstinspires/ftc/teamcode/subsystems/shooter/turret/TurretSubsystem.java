@@ -15,6 +15,11 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 public class TurretSubsystem {
     private ServoImplEx turretServo1;
     private ServoImplEx turretServo2;
+    private static final int MIN_PULSE_US = 812;
+    private static final int MAX_PULSE_US = 2258;
+    private static final long REFRESH_NS = 250_000_000L;
+    private double lastPosition;
+    private long lastWrite;
 
     public static double offsetDegreesStatic = -157; //180;
 
@@ -23,12 +28,14 @@ public class TurretSubsystem {
     public static double gearRatio = -20.0 / 15.0;
 
     public boolean man_lock = false;
+    // Leave off during matches: these messages format strings and write Logcat every aim update.
+    public static boolean debugLogging = false;
 
     public TurretSubsystem(HardwareMap hardwareMap, Telemetry telemetry) {
         turretServo1 = (ServoImplEx) hardwareMap.get(Servo.class, "turret1");
         turretServo2 = (ServoImplEx) hardwareMap.get(Servo.class, "turret2");
 
-        PwmControl.PwmRange pwmRange = new PwmControl.PwmRange(812, 2258);
+        PwmControl.PwmRange pwmRange = new PwmControl.PwmRange(MIN_PULSE_US, MAX_PULSE_US);
         //PwmControl.PwmRange pwmRange = new PwmControl.PwmRange(500, 2500);
 
         turretServo1.setPwmRange(pwmRange);
@@ -36,15 +43,26 @@ public class TurretSubsystem {
     }
 
     public void setPos(double position){
-        Log.println(Log.INFO, "turret", "position: " + position);
-        if (!man_lock) {
-            turretServo1.setPosition(position);
-            turretServo2.setPosition(position);
+        if (debugLogging) Log.println(Log.INFO, "turret", "position: " + position);
+        if (man_lock) {
+            lastWrite = 0;
+            return;
         }
+
+        long now = System.nanoTime();
+        // Lynx sends whole microseconds. Ignore changes below one pulse step.
+        if (lastWrite != 0 && now - lastWrite < REFRESH_NS
+                && Math.abs(position - lastPosition) < 1.0 / (MAX_PULSE_US - MIN_PULSE_US)) {
+            return;
+        }
+        turretServo1.setPosition(position);
+        turretServo2.setPosition(position);
+        lastPosition = position;
+        lastWrite = now;
     }
 
     public void setDegrees(double degrees){
-        Log.println(Log.INFO, "turret", "input degrees: " + degrees);
+        if (debugLogging) Log.println(Log.INFO, "turret", "input degrees: " + degrees);
         //double pos = (degrees + offsetDegrees)/(360.0 * gearRatio);
         double pos = (degrees + offsetDegrees) / 360.0;
         pos = pos % (1.0);

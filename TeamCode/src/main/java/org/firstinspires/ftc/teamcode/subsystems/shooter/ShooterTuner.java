@@ -100,7 +100,7 @@ public class ShooterTuner extends LinearOpMode {
 
             //telemetry.addData("Pinpoint", pinpoint.getPose());
 
-            shooter.flywheel.periodic();
+            // CommandScheduler.run() already updates the flywheel once per cycle.
 
             telemetry.update();
         }

@@ -42,9 +42,11 @@ public abstract class Robot extends LinearOpMode {
     public static Pose2d pose;
 
     public ElapsedTime timer = new ElapsedTime();
-    long initialTime = System.currentTimeMillis();
+    private long lastLoopStartNanos = 0;
+    private double totalLoopMs = 0;
     int loopTimerCounter = 0;
     double loopTime = 0;
+    protected double schedulerMs;
     public List<LynxModule> hubs;
     public static boolean isShooterReady = false;
 
@@ -70,7 +72,10 @@ public abstract class Robot extends LinearOpMode {
         shooter.turret.setDegrees(0);
 
         hubs = hardwareMap.getAll(LynxModule.class);
-        hubs.get(0).setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        // MANUAL serves eligible motor reads from one snapshot per hub per cycle.
+        for (LynxModule hub : hubs) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        }
 
         IMU.Parameters params = new IMU.Parameters(new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD, RevHubOrientationOnRobot.UsbFacingDirection.LEFT));
         IMU imu = hardwareMap.get(IMU.class, "imu");
@@ -78,18 +83,28 @@ public abstract class Robot extends LinearOpMode {
     }
 
     public void update(){
+        // Start-to-start includes the caller's shooter update and telemetry work too.
+        // Skip the first sample so init and waitForStart are not counted as a slow loop.
+        long now = System.nanoTime();
+        if (lastLoopStartNanos != 0) {
+            loopTime = (now - lastLoopStartNanos) / 1_000_000.0;
+            totalLoopMs += loopTime;
+            loopTimerCounter++;
+        }
+        lastLoopStartNanos = now;
         for (LynxModule hub : hubs) {
             hub.clearBulkCache();
         }
         StaticValues.rightGoalIsUp = !(pinpoint.getTranslation().getY() > 5);
         pose = pinpoint.getPose();
+        long schedulerStart = System.nanoTime();
         CommandScheduler.getInstance().run();
+        schedulerMs = (System.nanoTime() - schedulerStart) / 1_000_000.0;
         telemetry.addData("Loop Time", loopTime);
-        loopTimerCounter++;
         timer.reset();
 
         Fate.log("Util/LoopMs", loopTime);
-        telemetry.addData("running average ms", ((double)System.currentTimeMillis() - initialTime) / ((double) loopTimerCounter));
+        telemetry.addData("running average ms", loopTimerCounter == 0 ? 0 : totalLoopMs / loopTimerCounter);
 
         telemetry.addData("----PINPOINT----", "");
         telemetry.addData("pinpoint X", pose.getX());
