@@ -77,86 +77,38 @@ public class Auto_RED extends LinearOpMode {
 
         CommandScheduler.getInstance().schedule(
                 new SequentialCommandGroup(
-                        new WaitCommand(0).andThen(
-                        //new WaitCommand(1000),
-                        //new InstantCommand(() -> intake.setPower(intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
                         new WaitCommand(3000),
                         new InstantCommand(() -> transfer.setPower(1)),
-                                new InstantCommand(() -> intake.setPower(1)),
-                        //new SmartTransferCommand(shooter, transfer, intake, 2000),
-                        //new TransferOnCommand(transfer, intake),
+                        new InstantCommand(() -> intake.setPower(1)),
                         new WaitCommand(2000),
-                        //        new InstantCommand(() -> transfer.setPower(-1)),
-                        //        new InstantCommand(() -> intake.setPower(-1)),
-                        //new WaitCommand(1000),
-                        //new transfer
-                        //new Transf
-                        //new InstantCommand(()->transfer.transfer()).alongWith(new InstantCommand(()->intake.setPower(1))).alongWith(new WaitCommand(4000)),
                         new TransferOffCommand(transfer).alongWith(
                                 new InstantCommand(() -> toPoint.maxTranslationPower = 0.6)),
 
-                        // Clear the audience wall before turning toward the garden.
+                        // Clear the wall before turning, then cross west of the hive frame.
                         new GoToPointWithDefaultCommand(new Pose2d(-15, -54, Rotation2d.fromDegrees(90)), toPoint, 2, 6),
                         new GoToPointWithDefaultCommand(new Pose2d(-59, -45, Rotation2d.fromDegrees(-90)), toPoint, 2, 6),
                         new GoToPointWithDefaultCommand(new Pose2d(-62.3, -60, Rotation2d.fromDegrees(-90)), toPoint, .75, 5),
                         new WaitCommand(900),
-                        // Stay west of the hive frame while crossing the field.
                         new GoToPointWithDefaultCommand(new Pose2d(-42, -49, Rotation2d.fromDegrees(-90)), toPoint, 2, 8),
                         new GoToPointWithDefaultCommand(new Pose2d(-42, 48, Rotation2d.fromDegrees(-90)), toPoint, 2, 8),
-
-                        //new WaitCommand(500),
-                        //new SmartTransferCommand(shooter, transfer, intake, 2000),
-                        ////new TransferOnCommand(transfer, intake),
-                        //new InstantCommand(() -> intake.setPower(intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
-                        new InstantCommand(()->intake.setPower(1)), // intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
                         new InstantCommand(() -> transfer.setPower(1)),
-                        new WaitCommand(1000),
+                        new WaitCommand(1250),
                         new TransferOffCommand(transfer),
 
-                        // Lower at the standoff pose and approach the flower head-on.
+                        // Hold at the back flower until all four pollen feed into the shooter.
                         new GoToPointWithDefaultCommand(new Pose2d(-23.5, 43, Rotation2d.fromDegrees(90)), toPoint, 1.5, 6),
                         new LowerRampCommand(spool),
                         new WaitCommand(450),
                         new GoToPointWithDefaultCommand(new Pose2d(-23.5, 50.5, Rotation2d.fromDegrees(90)), toPoint, .75, 5),
-                        //new WaitCommand(3000),
-
-                        //new WaitCommand(500),
-                        //new SmartTransferCommand(shooter, transfer, intake, 2000),
-                        //new TransferOnCommand(transfer, intake),
-                        //new InstantCommand(() -> intake.setPower(intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
-                        new InstantCommand(()->intake.setPower(1)), //intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
                         new WaitCommand(1100),
-                        //new WaitCommand(500),
-
+                        new InstantCommand(() -> transfer.setPower(1)),
+                        new WaitCommand(1600),
+                        new TransferOffCommand(transfer),
                         new GoToPointWithDefaultCommand(new Pose2d(-23.5, 43, Rotation2d.fromDegrees(90)), toPoint, 1.5, 6),
                         new RaiseRampCommand(spool),
                         new WaitCommand(400),
 
-                        //new GoToPointWithDefaultCommand(new Pose2d(-37, 56, Rotation2d.fromDegrees(-90)), toPoint),
-
-
-
-                        new GoToPointWithDefaultCommand(new Pose2d(-42, 48, Rotation2d.fromDegrees(90)), toPoint, 2, 8),
-                        new InstantCommand(() -> transfer.setPower(1)),
-                        new WaitCommand(1450),
-                        new TransferOffCommand(transfer),
-                        //new LowerRampCommand(spool),
-                        new GoToPointWithDefaultCommand(new Pose2d(-42, -31, Rotation2d.fromDegrees(90)), toPoint, 2, 8),
-                        //new WaitCommand(1000),
-                        //new RaiseRampCommand(spool),
-
-                        new GoToPointWithDefaultCommand(new Pose2d(-15, -55, Rotation2d.fromDegrees(90)), toPoint),
-                        new WaitCommand(500),
-                        //new SmartTransferCommand(shooter, transfer, intake, 2000),
-                        //new TransferOnCommand(transfer, intake),
-                        //new InstantCommand(() -> intake.setPower(intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
-                        new InstantCommand(()->intake.setPower(1)), //intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
-                        new InstantCommand(() -> transfer.setPower(1)),
-                        new WaitCommand(2000),
-                        new TransferOffCommand(transfer),
-                        //new GoToPointWithDefaultCommand(new Pose2d(-61, 25, Rotation2d.fromDegrees(-90)), toPoint, 1.0, 5.0),
-
-                        // Face west before lowering into the west flower.
+                        new GoToPointWithDefaultCommand(new Pose2d(-42, 43, Rotation2d.fromDegrees(90)), toPoint, 2, 8),
                         new GoToPointWithDefaultCommand(new Pose2d(-42.5, -23.4, Rotation2d.fromDegrees(180)), toPoint, 1.5, 6),
                         new LowerRampCommand(spool),
                         new WaitCommand(450),
@@ -164,18 +116,14 @@ public class Auto_RED extends LinearOpMode {
                         new WaitCommand(1100),
                         new GoToPointWithDefaultCommand(new Pose2d(-42.5, -23.4, Rotation2d.fromDegrees(180)), toPoint, 1.5, 6),
                         new RaiseRampCommand(spool),
-                        new WaitCommand(400),
 
-                        // Shoot from the flower retreat so the park leg can stay in the west lane.
-                        new InstantCommand(()->intake.setPower(1)), //intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
+                        // Take the west flower load to the southwest shooting position.
+                        new GoToPointWithDefaultCommand(new Pose2d(-46, -47, Rotation2d.fromDegrees(180)), toPoint, .75, 6),
                         new InstantCommand(() -> transfer.setPower(1)),
-                        new WaitCommand(1000),
+                        new WaitCommand(1600),
                         new TransferOffCommand(transfer),
-                        // Let the deadline start the park leg even if scoring finishes early.
-                        new WaitCommand(28000)
-
-                ).withTimeout(28000),
-                        new GoToPointWithDefaultCommand(new Pose2d(-61, 25, Rotation2d.fromDegrees(-90)), toPoint, 1.0, 5.0)
+                        new GoToPointWithDefaultCommand(new Pose2d(-51, 16, Rotation2d.fromDegrees(-90)), toPoint, 1.5, 6),
+                        new GoToPointWithDefaultCommand(new Pose2d(-61, 25, Rotation2d.fromDegrees(-90)), toPoint, 1, 5)
                 ));
                         //new ConditionalCommand(
                         //        new SequentialCommandGroup(
