@@ -16,7 +16,7 @@ public class TurretSubsystem {
     private ServoImplEx turretServo1;
     private ServoImplEx turretServo2;
 
-    public static double offsetDegreesStatic = -157; //180;
+    public static double offsetDegreesStatic = -93; //180;
 
     public static double offsetDegrees = offsetDegreesStatic;
 

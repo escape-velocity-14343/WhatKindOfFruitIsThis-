@@ -21,11 +21,11 @@ public class CalcShortestPathCommand extends CommandBase {
     double shortestDist = -1;
     int shortestIndex = 0;
 
-    public CalcShortestPathCommand(Supplier<Pose2d> start, List<Pose2d> options, List<Pose2d> middles, Pose2d end) {
+    public CalcShortestPathCommand(Supplier<Pose2d> start, List<Pose2d> options, List<Pose2d> middles, Supplier<Pose2d> end) {
         this.start = start.get();
         this.options = options;
         this.middles = middles;
-        this.end = end;
+        this.end = end.get();
     }
 
     @Override
