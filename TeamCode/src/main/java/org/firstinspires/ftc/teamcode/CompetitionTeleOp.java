@@ -6,6 +6,7 @@ import com.arcrobotics.ftclib.command.button.Trigger;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 //import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
@@ -37,6 +38,8 @@ import org.firstinspires.ftc.teamcode.subsystems.transfer.TransferOnCommand;
 @Config
 @TeleOp(name = "TeleOp")
 public class CompetitionTeleOp extends Robot {
+    // Set before INIT to compare timings with one bulk snapshot for both flywheel reads.
+    public static boolean disableControlHubBulkCaching = true;
     public static boolean readyToShoot = false;
     public static double autoshootYThresholdMultiplier = 1;
     public static double autoshootMinDistance = 10.0;
@@ -50,6 +53,12 @@ public class CompetitionTeleOp extends Robot {
         GamepadEx controller = new GamepadEx(gamepad1);
         GamepadEx operator = new GamepadEx(gamepad2);
         initialize();
+        for (LynxModule hub : hubs) {
+            // Both hubs can share the embedded serial number. Only the Control Hub is the parent.
+            if (disableControlHubBulkCaching && hub.isParent() && hub.getSerialNumber().isEmbedded()) {
+                hub.setBulkCachingMode(LynxModule.BulkCachingMode.OFF);
+            }
+        }
 
         shooter.turret.man_lock = false;
         ShooterSubsystem.isAuton = false;
@@ -98,10 +107,24 @@ public class CompetitionTeleOp extends Robot {
 
 
         waitForStart();
+        long nextTimingReport = System.nanoTime();
+        double peakSchedulerMs = 0;
+        double peakAimingMs = 0;
         while (opModeIsActive()) {
-//            telemetry.addData("autoShooting", shootReady);
             update();
+            long aimStart = System.nanoTime();
             shooter.update(pinpoint.getPose(), pinpoint.getVelocityBetter());
+            long aimEnd = System.nanoTime();
+            peakSchedulerMs = Math.max(peakSchedulerMs, schedulerMs);
+            peakAimingMs = Math.max(peakAimingMs, (aimEnd - aimStart) / 1_000_000.0);
+            // Report recent peaks at 4 Hz so short stalls remain visible between telemetry sends.
+            if (aimEnd >= nextTimingReport) {
+                telemetry.addData("Scheduler peak ms", peakSchedulerMs);
+                telemetry.addData("Aiming peak ms", peakAimingMs);
+                peakSchedulerMs = 0;
+                peakAimingMs = 0;
+                nextTimingReport = aimEnd + 250_000_000L;
+            }
             telemetry.addData("redHiveState", vision.aprilTag.redHiveState);
             telemetry.addData("blueHiveState", vision.aprilTag.blueHiveState);
         }

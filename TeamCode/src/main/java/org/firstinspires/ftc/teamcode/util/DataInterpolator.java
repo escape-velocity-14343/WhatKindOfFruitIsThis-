@@ -27,8 +27,13 @@ public class DataInterpolator<T> {
     }
 
     public void addData(TimestampedData<T> data) {
-        this.data.add(data);
-        this.data.sort(TimestampedData::compareTo);
+        // Sensor samples usually arrive in order, newest first in the buffer.
+        if (this.data.isEmpty() || data.compareTo(this.data.get(0)) < 0) {
+            this.data.add(0, data);
+        } else {
+            this.data.add(data);
+            this.data.sort(TimestampedData::compareTo);
+        }
     }
 
     public void clearOld() {

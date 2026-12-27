@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.subsystems.shooter.flywheel;
 
 import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.arcrobotics.ftclib.controller.PIDController;
-import com.arcrobotics.ftclib.controller.wpilibcontroller.SimpleMotorFeedforward;
+import com.qualcomm.robotcore.util.Range;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -44,7 +44,10 @@ public class FlywheelBaseSubsystem extends SubsystemBase {
 
     private final FlywheelConfiguration config;
     private final PIDController velPid;
-    private SimpleMotorFeedforward velFF;
+    private static final double POWER_CHANGE = 0.0025;
+    private static final long REFRESH_NS = 250_000_000L;
+    private double lastPower;
+    private long lastPowerWrite;
     private AngularVelocity targetVelocity = RotationsPerMinute.of(0.0);
     private AngularVelocity currentVelocity = RotationsPerSecond.of(0.0);
     private int lastTicks = 0;
@@ -62,7 +65,6 @@ public class FlywheelBaseSubsystem extends SubsystemBase {
         this.isPollen = isPollen;
 
         velPid = new PIDController(config.kP, 0.0, config.kD);
-        velFF = new SimpleMotorFeedforward(config.kS, config.kV, 0.0);
 
         this.flywheelMotors = Arrays.asList(flywheelMotors);
     }
@@ -101,10 +103,17 @@ public class FlywheelBaseSubsystem extends SubsystemBase {
             case VELOCITY_CONTROL:
                 // update controller coeffs
                 velPid.setPID(config.kP, 0.0, config.kD);
-                velFF = new SimpleMotorFeedforward(config.kS, config.kV, 0.0);
-                setPower(Throttle.of(velFF.calculate(targetVelocity.into(RotationsPerSecond))
+                double targetRps = targetVelocity.into(RotationsPerSecond);
+                double feedforward = config.kS * Math.signum(targetRps) + config.kV * targetRps;
+                double power = Range.clip(Throttle.of(feedforward
                         + velPid.calculate(currentVelocity.into(RotationsPerMinute),
-                        targetVelocity.into(RotationsPerMinute))).into(AppliedThrottle));
+                        targetVelocity.into(RotationsPerMinute))).into(AppliedThrottle), -1, 1);
+                // Run feedback every cycle, but skip negligible changes to the applied power.
+                if (lastPowerWrite == 0 || Math.signum(power) != Math.signum(lastPower)
+                        || Math.abs(power - lastPower) > POWER_CHANGE
+                        || System.nanoTime() - lastPowerWrite >= REFRESH_NS) {
+                    setPower(power);
+                }
                 break;
             case DISABLED:
             case POWER_ONLY:
@@ -131,6 +140,8 @@ public class FlywheelBaseSubsystem extends SubsystemBase {
     public void setPower(double power) {
         Fate.log("Shooter/" + config.name + "/power", power);
         flywheelMotors.forEach((m) -> m.setPower(power));
+        lastPower = Range.clip(power, -1, 1);
+        lastPowerWrite = System.nanoTime();
     }
 
 }

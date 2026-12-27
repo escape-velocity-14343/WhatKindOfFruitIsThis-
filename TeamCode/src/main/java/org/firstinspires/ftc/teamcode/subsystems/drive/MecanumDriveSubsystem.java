@@ -17,6 +17,12 @@ public class MecanumDriveSubsystem extends SubsystemBase {
     DcMotor backRightMotor;
     DoubleSupplier heading;
 
+    // Skip tiny changes relative to the last command sent, so slow movements still accumulate.
+    private static final double POWER_CHANGE = 0.005;
+    private static final long REFRESH_NS = 250_000_000L;
+    private final double[] lastPower = {0, 0, 0, 0};
+    private long lastRefresh;
+
     public MecanumDriveSubsystem (HardwareMap hwMap, DoubleSupplier headingSupplier) {
         frontLeftMotor = hwMap.dcMotor.get("driveFrontLeft");
         backLeftMotor = hwMap.dcMotor.get("driveBackLeft");
@@ -41,6 +47,7 @@ public class MecanumDriveSubsystem extends SubsystemBase {
      */
     public void drive(double x, double y, double turn){
 
+        lastRefresh = 0; // The next TeleOp write must replace any direct drive command.
         double botHeading = heading.getAsDouble();
 
         if (Math.abs(botHeading)> 7) {
@@ -88,11 +95,25 @@ public class MecanumDriveSubsystem extends SubsystemBase {
         double frontRightPower = (rotY - rotX - turn) / denominator;
         double backRightPower = (rotY + rotX - turn) / denominator;
 
-        frontLeftMotor.setPower(frontLeftPower);
-        backLeftMotor.setPower(backLeftPower);
-        frontRightMotor.setPower(frontRightPower);
-        backRightMotor.setPower(backRightPower);
+        long now = System.nanoTime();
+        boolean refresh = lastRefresh == 0 || now - lastRefresh >= REFRESH_NS;
+        if (refresh) lastRefresh = now;
+        writePower(frontLeftMotor, 0, frontLeftPower, refresh);
+        writePower(backLeftMotor, 1, backLeftPower, refresh);
+        writePower(frontRightMotor, 2, frontRightPower, refresh);
+        writePower(backRightMotor, 3, backRightPower, refresh);
     }
+
+    private void writePower(DcMotor motor, int wheel, double power, boolean refresh) {
+        double previous = lastPower[wheel];
+        // Send stops, starts, and reversals immediately, even below the threshold.
+        if (refresh || Math.signum(power) != Math.signum(previous)
+                || Math.abs(power - previous) > POWER_CHANGE) {
+            motor.setPower(power);
+            lastPower[wheel] = power;
+        }
+    }
+
     public void setHeadingSupplier(DoubleSupplier headingSupplier){
         heading = headingSupplier;
     }

@@ -24,6 +24,8 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagPoseFtc;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import gay.zharel.fateweaver.telemetry.Fate;
 
@@ -76,7 +78,7 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
     PinpointSubsystem pinpointSubsystem;
     TurretSubsystem turret;
 
-    private int counter = 0;
+    private boolean lastFrameHadDetections;
 
     public ArrayList<Pose2d> poses = new ArrayList<>();
 
@@ -101,12 +103,19 @@ public class ApriltagSubsystem extends CameraBaseSubsystem {
     @Override
     public void periodic() {
         super.periodic();
-        ArrayList<AprilTagDetection> detections = aprilTagProcessor.getDetections();
-        Fate.log(getFateLogName() + "/Detections", detections == null ? 0 : detections.size());
+        List<AprilTagDetection> detections = aprilTagProcessor.getFreshDetections();
+        if (detections != null) {
+            lastFrameHadDetections = !detections.isEmpty();
+        } else if (lastFrameHadDetections) {
+            // Keep the last camera result until another frame arrives.
+            return;
+        } else {
+            // Keep the pose-based fallback responsive even between empty frames.
+            detections = Collections.emptyList();
+        }
+        Fate.log(getFateLogName() + "/Detections", detections.size());
 
-        telemetry.addData("num detections", detections == null ? 0 : detections.size());
-        //telemetry.addData("counter", counter);
-        //counter++;
+        telemetry.addData("num detections", detections.size());
 
         String redAudience = "NA";
         String redScoring = "NA";
