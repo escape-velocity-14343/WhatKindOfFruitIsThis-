@@ -67,8 +67,10 @@ public class PedroMotionTuner extends LinearOpMode {
         while (opModeIsActive() && getRuntime() - startTime < maxDriveSeconds
                 && Math.abs(distanceAlong(start, pinpoint.getPose(), heading, lateral)) < maxDistanceInches) {
             double power = Math.max(0, Math.min(1, testPower));
-            if (lateral) setDrive(-power, power, power, -power);
-            else setDrive(power, power, power, power);
+            // Measured on this robot: the all-positive pattern strafes left,
+            // while the mixed pattern drives backward. Reverse it for forward.
+            if (lateral) setDrive(power, power, power, power);
+            else setDrive(power, -power, -power, power);
             pinpoint.periodic();
             peakSpeed = Math.max(peakSpeed, Math.abs(speedAlong(heading, lateral)));
             idle();
