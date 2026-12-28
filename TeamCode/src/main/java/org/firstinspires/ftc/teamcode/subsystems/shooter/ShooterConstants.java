@@ -38,9 +38,9 @@ public class ShooterConstants {
     };
 
     public static double[] nectarFlywheelRpms = new double[]{
-            3050,
-            3128,
-            3191,
+            2950,
+            3000,
+            3070,
             3253,
             3300
     };
