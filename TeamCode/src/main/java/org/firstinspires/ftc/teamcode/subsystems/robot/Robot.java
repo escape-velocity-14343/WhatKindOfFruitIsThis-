@@ -18,6 +18,7 @@ import org.firstinspires.ftc.teamcode.subsystems.drive.DefaultGoToPointCommand;
 import org.firstinspires.ftc.teamcode.subsystems.drive.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.flowerRamp.FlowerRampSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.latch.LatchSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.pinpoint.PinpointSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.rail.RailSubsystem;
@@ -32,6 +33,7 @@ public abstract class Robot extends LinearOpMode {
 
     public ShooterSubsystem shooter;
     public RailSubsystem rail;
+    public LatchSubsystem latch;
     public TransferSubsystem transfer;
     public IntakeSubsystem intake;
     public FlowerRampSubsystem ramp;
@@ -59,14 +61,16 @@ public abstract class Robot extends LinearOpMode {
         rail = new RailSubsystem(hardwareMap);
         transfer = new TransferSubsystem(hardwareMap, rail::getIsPollen, telemetry);
         intake = new IntakeSubsystem(hardwareMap);
+        latch = new LatchSubsystem(hardwareMap);
         pinpoint = new PinpointSubsystem(hardwareMap);
         ramp = new FlowerRampSubsystem(hardwareMap);
-        vision = new VisionSubsystem(hardwareMap, pinpoint, telemetry, "RED", shooter.turret);
+        //vision = new VisionSubsystem(hardwareMap, pinpoint, telemetry, "RED", shooter.turret);
         drive = new MecanumDriveSubsystem(hardwareMap, () -> pinpoint.getHeading().getRadians());
 
         shooter.setPollenSupplier(rail::getIsPollen);
         ramp.raise();
         rail.pollen();
+        latch.openLatch();
         shooter.turret.setDegrees(0);
 
         hubs = hardwareMap.getAll(LynxModule.class);
@@ -115,7 +119,7 @@ public abstract class Robot extends LinearOpMode {
     public void end(){
         CommandScheduler.getInstance().cancelAll();
         CommandScheduler.getInstance().reset();
-        vision.aprilTag.end();
+        //vision.aprilTag.end();
     }
 
     public static Pose2d getPose(){
@@ -124,8 +128,8 @@ public abstract class Robot extends LinearOpMode {
 
     public void setApriltagCamExposure() {
         timer.reset();
-        while(!(vision.aprilTag.isStreaming()||timer.milliseconds()>670));
-        telemetry.addData("Camera has been initialized correctly: ", vision.aprilTag.waitForSetExposure(67,67));
+        //while(!(vision.aprilTag.isStreaming()||timer.milliseconds()>670));
+        //telemetry.addData("Camera has been initialized correctly: ", vision.aprilTag.waitForSetExposure(67,67));
         telemetry.update();
     }
 }

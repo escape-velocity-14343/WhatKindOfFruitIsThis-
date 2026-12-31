@@ -42,6 +42,7 @@ public class CompetitionTeleOp extends Robot {
     public static double autoshootMinDistance = 10.0;
 
     public static double nectarTurretOffset = 7;
+    public static long latchWaitMs = 10;
 
 
 
@@ -91,6 +92,12 @@ public class CompetitionTeleOp extends Robot {
                 drive
         ));
 
+        new Trigger(() -> gamepad1.right_bumper).whileActiveOnce(new InstantCommand(() -> {
+           latch.openLatch();
+           sleep(latchWaitMs);
+           latch.closeLatch();
+        }));
+
         //turret lock
         new Trigger(() -> gamepad2.left_trigger > 0.75 && gamepad2.right_trigger > 0.75).whileActiveOnce(new TurretLock(shooter)).whileActiveOnce(new InstantCommand(()->gamepad1.rumble(250)));
         new Trigger(() -> gamepad2.left_bumper && gamepad2.right_bumper).whileActiveOnce(new TurretUnlock(shooter)).whileActiveOnce(new InstantCommand(()->gamepad1.rumble(250)));
@@ -102,8 +109,8 @@ public class CompetitionTeleOp extends Robot {
 //            telemetry.addData("autoShooting", shootReady);
             update();
             shooter.update(pinpoint.getPose(), pinpoint.getVelocityBetter());
-            telemetry.addData("redHiveState", vision.aprilTag.redHiveState);
-            telemetry.addData("blueHiveState", vision.aprilTag.blueHiveState);
+            //telemetry.addData("redHiveState", vision.aprilTag.redHiveState);
+            //telemetry.addData("blueHiveState", vision.aprilTag.blueHiveState);
         }
     }
 

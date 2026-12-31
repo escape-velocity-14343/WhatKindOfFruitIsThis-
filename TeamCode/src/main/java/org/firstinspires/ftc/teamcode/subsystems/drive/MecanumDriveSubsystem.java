@@ -31,6 +31,7 @@ public class MecanumDriveSubsystem extends SubsystemBase {
         //frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         frontRightMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         backRightMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        //backLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
     }
     /**
      * Mecanum drive method for holonomic robot control.

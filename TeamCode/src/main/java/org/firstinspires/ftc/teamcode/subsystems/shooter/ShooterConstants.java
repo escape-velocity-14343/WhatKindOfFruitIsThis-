@@ -14,11 +14,11 @@ public class ShooterConstants {
     };
 
     public static double[] pollenFlywheelRpms = new double[]{
-            2800,
-            2825,
             2900,
-            3075,
-            3150
+            2925,
+            3000,
+            3175,
+            3250
     };
 
     public static double[] pollenTOFSeconds = new double[]{
