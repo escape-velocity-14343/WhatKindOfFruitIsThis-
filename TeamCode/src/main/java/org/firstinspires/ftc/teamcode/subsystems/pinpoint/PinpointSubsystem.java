@@ -75,7 +75,7 @@ public class PinpointSubsystem extends SubsystemBase {
     @Override
     public void periodic() {
         //TODO: for testing only
-        pinpoint.setOffsets(xEncOffset, yEncOffset, INCH);
+        //pinpoint.setOffsets(xEncOffset, yEncOffset, INCH);
         pinpoint.update();
         if (Double.isNaN(pinpoint.getPosX(INCH))
                 || Double.isNaN(pinpoint.getPosY(INCH))

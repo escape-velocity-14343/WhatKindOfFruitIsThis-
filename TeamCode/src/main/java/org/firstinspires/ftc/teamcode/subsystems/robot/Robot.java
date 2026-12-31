@@ -50,8 +50,6 @@ public abstract class Robot extends LinearOpMode {
     public List<LynxModule> hubs;
     public static boolean isShooterReady = false;
 
-
-
     public void initialize(){
         CommandScheduler.getInstance().reset();
         CommandScheduler.getInstance().cancelAll();
@@ -74,11 +72,14 @@ public abstract class Robot extends LinearOpMode {
         shooter.turret.setDegrees(0);
 
         hubs = hardwareMap.getAll(LynxModule.class);
-        hubs.get(0).setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        for (LynxModule hub : hubs) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        }
+        //hubs.get(0).setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
 
-        IMU.Parameters params = new IMU.Parameters(new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD, RevHubOrientationOnRobot.UsbFacingDirection.LEFT));
-        IMU imu = hardwareMap.get(IMU.class, "imu");
-        imu.initialize(params);
+        //IMU.Parameters params = new IMU.Parameters(new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD, RevHubOrientationOnRobot.UsbFacingDirection.LEFT));
+        //IMU imu = hardwareMap.get(IMU.class, "imu");
+        //imu.initialize(params);
     }
 
     public void update(){
@@ -88,11 +89,11 @@ public abstract class Robot extends LinearOpMode {
         StaticValues.rightGoalIsUp = !(pinpoint.getTranslation().getY() > 5);
         pose = pinpoint.getPose();
         CommandScheduler.getInstance().run();
-        telemetry.addData("Loop Time", loopTime);
+        telemetry.addData("Loop Time", timer.milliseconds());
         loopTimerCounter++;
         timer.reset();
 
-        Fate.log("Util/LoopMs", loopTime);
+        /*Fate.log("Util/LoopMs", loopTime);
         telemetry.addData("running average ms", ((double)System.currentTimeMillis() - initialTime) / ((double) loopTimerCounter));
 
         telemetry.addData("----PINPOINT----", "");
@@ -112,7 +113,7 @@ public abstract class Robot extends LinearOpMode {
         telemetry.addData("Shooter RPM", shooter.flywheel.getCurrentVelocity().into(RotationsPerMinute));
         telemetry.addData("Shooter Target RPM", shooter.flywheel.getCurrentTargetVelocity().into(RotationsPerMinute));
         telemetry.addData("turretangle", shooter.state.turretAngle.into(Degrees));
-
+        */
         telemetry.update();
     }
 
