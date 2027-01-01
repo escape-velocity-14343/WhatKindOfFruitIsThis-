@@ -30,10 +30,11 @@ public class CalcShortestPathCommand extends CommandBase {
 
     @Override
     public void initialize(){
+        Log.i("Auto3Tip", "shooting pos is: " + end.getX() + "," + end.getX());
         for (Pose2d option : options){
             double dist = start.getTranslation().getDistance(option.getTranslation()) + option.getTranslation().getDistance(end.getTranslation());
             if (!StaticValues.isUsed(i)) {
-                Log.i("intake is available", ""+i);
+                Log.i("Auto3Tip", "intake is available: "+i);
                 if (shortestDist == -1) {
                     shortestDist = dist;
                     shortestIndex = i;
@@ -53,7 +54,7 @@ public class CalcShortestPathCommand extends CommandBase {
 
     @Override
     public void end(boolean wasInterrupted){
-        Log.i("Auto3Tip", "" + shortestIndex);
+        Log.i("Auto3Tip", "shortest path index: " + shortestIndex);
         StaticValues.useIntake(shortestIndex);
     }
 }

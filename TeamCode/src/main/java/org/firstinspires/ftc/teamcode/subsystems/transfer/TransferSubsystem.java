@@ -24,7 +24,7 @@ public class TransferSubsystem extends SubsystemBase {
     public static double transferNectarTransferSpeed = 1;
     public static double transferRejectSpeed = -0.3;
     public static double autoteansferSpeed = 0.5;
-    public static double transferOffSpeed = 0.2;
+    public static double transferOffSpeed = 0.1;
     public Telemetry telemetry;
 
     private BooleanSupplier isPollen;

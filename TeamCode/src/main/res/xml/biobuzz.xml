@@ -5,7 +5,6 @@
             <goBILDA5202SeriesMotor name="transferMotor" port="1" />
             <goBILDA5202SeriesMotor name="intakeMotor" port="2" />
             <goBILDA5202SeriesMotor name="flywheelMotor" port="3" />
-            <Servo name="flowerServo" port="0"/>
             <Servo name="railServo" port="2"/>
         </LynxModule>
 
@@ -22,6 +21,7 @@
             <AnalogInput name="turretEncoder" port="0"/>
             <Servo name="latch" port="2"/>
             <Servo name="transferRollers" port="3"/>
+            <Servo name="flowerServo" port="4"/>
         </LynxModule>
     </LynxUsbDevice>
 </Robot>

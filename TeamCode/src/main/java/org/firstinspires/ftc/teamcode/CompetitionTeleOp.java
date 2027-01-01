@@ -92,11 +92,15 @@ public class CompetitionTeleOp extends Robot {
                 drive
         ));
 
-        new Trigger(() -> gamepad1.right_bumper).whileActiveOnce(new InstantCommand(() -> {
-           latch.openLatch();
-           sleep(latchWaitMs);
-           latch.closeLatch();
-        }));
+        //isn't working right now
+        //new Trigger(() -> gamepad1.right_bumper).whileActiveOnce(new InstantCommand(() -> {
+        //   latch.openLatch();
+        //   sleep(latchWaitMs);
+        //   latch.closeLatch();
+        //}));
+
+        controller.getGamepadButton(GamepadKeys.Button.X).whenPressed(new InstantCommand(() -> latch.openLatch()));
+        controller.getGamepadButton(GamepadKeys.Button.Y).whenPressed(new InstantCommand(() -> latch.closeLatch()));
 
         //turret lock
         new Trigger(() -> gamepad2.left_trigger > 0.75 && gamepad2.right_trigger > 0.75).whileActiveOnce(new TurretLock(shooter)).whileActiveOnce(new InstantCommand(()->gamepad1.rumble(250)));
