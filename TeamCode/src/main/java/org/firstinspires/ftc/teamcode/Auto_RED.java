@@ -1,9 +1,12 @@
 package org.firstinspires.ftc.teamcode;
 
+import static dev.nextftc.units.Units.RotationsPerMinute;
+
 import com.arcrobotics.ftclib.command.CommandScheduler;
 import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
+import com.arcrobotics.ftclib.command.WaitUntilCommand;
 import com.arcrobotics.ftclib.geometry.Pose2d;
 import com.arcrobotics.ftclib.geometry.Rotation2d;
 import com.qualcomm.hardware.lynx.LynxModule;
@@ -14,11 +17,14 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.subsystems.drive.DefaultGoToPointCommand;
 import org.firstinspires.ftc.teamcode.subsystems.drive.GoToPointWithDefaultCommand;
 import org.firstinspires.ftc.teamcode.subsystems.drive.MecanumDriveSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeMaxCommand;
+import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeOnCommand;
 import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.pinpoint.PinpointSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.robot.StaticValues;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterConstants;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.shooter.flywheel.FlywheelSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.rail.RailSubsystem;
 
 import java.util.List;
@@ -81,9 +87,8 @@ public class Auto_RED extends LinearOpMode {
                         new WaitCommand(0).andThen(
                         //new WaitCommand(1000),
                         //new InstantCommand(() -> intake.setPower(intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
-                        new WaitCommand(3000),
-                        new InstantCommand(() -> transfer.setPower(1)),
-                                new InstantCommand(() -> intake.setPower(0.7)),
+                        new WaitUntilCommand(() -> shooter.flywheel.getCurrentVelocity().isNear(shooter.flywheel.getCurrentTargetVelocity(), RotationsPerMinute.of(FlywheelSubsystem.toleranceRPM))),
+                        new TransferOnCommand(transfer), new IntakeMaxCommand(intake),
                         //new SmartTransferCommand(shooter, transfer, intake, 2000),
                         //new TransferOnCommand(transfer, intake),
                         new WaitCommand(2000),
@@ -100,23 +105,20 @@ public class Auto_RED extends LinearOpMode {
                         // traversal 1
                         new GoToPointWithDefaultCommand(new Pose2d(-62, -55, Rotation2d.fromDegrees(-90)), toPoint, 3, 10),
                         //new InstantCommand(() -> toPoint.maxTranslationPower = 1.0),
-                        new GoToPointWithDefaultCommand(new Pose2d(-30, 60, Rotation2d.fromDegrees(90)), toPoint, 1, 10),
-                        new WaitCommand(1000),
-                        new InstantCommand(()->intake.setPower(1)), //intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
-                        new InstantCommand(() -> transfer.setPower(1)),
+                        new GoToPointWithDefaultCommand(new Pose2d(-25, 60, Rotation2d.fromDegrees(-90)), toPoint, 1, 10),
+                        new WaitCommand(2000),
+                        new TransferOnCommand(transfer), new IntakeMaxCommand(intake),
                         new WaitCommand(1000),
                         new TransferOffCommand(transfer),
 
                         // garden
-                        new GoToPointWithDefaultCommand(new Pose2d(-23, 40, Rotation2d.fromDegrees(90)), toPoint, 1, 10),
+                        new GoToPointWithDefaultCommand(new Pose2d(-15, 40, Rotation2d.fromDegrees(90)), toPoint, 1, 10),
                         new LowerRampCommand(spool),
                         new WaitCommand(500),
-                        new GoToPointWithDefaultCommand(new Pose2d(-23, 57.4, Rotation2d.fromDegrees(90)), toPoint, 1, 10.0),
+                        new GoToPointWithDefaultCommand(new Pose2d(-15, 57.4, Rotation2d.fromDegrees(90)), toPoint, 1, 10.0),
                         new WaitCommand(500),
                         //new WaitCommand(3000),
-
-                        new InstantCommand(()->intake.setPower(1)), //intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
-                        new InstantCommand(() -> transfer.setPower(1)),
+                                new TransferOnCommand(transfer), new IntakeMaxCommand(intake),
                         new WaitCommand(3000),
                         new TransferOffCommand(transfer),
                         //new WaitCommand(500),
@@ -141,8 +143,7 @@ public class Auto_RED extends LinearOpMode {
                         //new SmartTransferCommand(shooter, transfer, intake, 2000),
                         //new TransferOnCommand(transfer, intake),
                         //new InstantCommand(() -> intake.setPower(intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
-                        new InstantCommand(()->intake.setPower(1)), //intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
-                        new InstantCommand(() -> transfer.setPower(1)),
+                                new TransferOnCommand(transfer), new IntakeMaxCommand(intake),
                         new WaitCommand(2000),
                         new TransferOffCommand(transfer),
                         //new GoToPointWithDefaultCommand(new Pose2d(-61, 25, Rotation2d.fromDegrees(-90)), toPoint, 1.0, 5.0),
@@ -156,8 +157,7 @@ public class Auto_RED extends LinearOpMode {
                         new RaiseRampCommand(spool),
 
                         new GoToPointWithDefaultCommand(new Pose2d(-15, -64, Rotation2d.fromDegrees(90)), toPoint),
-                        new InstantCommand(()->intake.setPower(1)), //intakePhaseTimer.seconds() > intakePhaseSeconds ? 0 : 1)),
-                        new InstantCommand(() -> transfer.setPower(1)),
+                                new TransferOnCommand(transfer), new IntakeMaxCommand(intake),
                         new WaitCommand(2000),
                         new TransferOffCommand(transfer)
 

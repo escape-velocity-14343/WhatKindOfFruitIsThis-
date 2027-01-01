@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 @Config
 public class LatchSubsystem extends SubsystemBase {
     public static double latchClosePos = 0.25;
-    public static double latchOpenPos = 0.05;
+    public static double latchOpenPos = 0.0;
     Servo latchServo;
 
     public LatchSubsystem(HardwareMap hwMap){

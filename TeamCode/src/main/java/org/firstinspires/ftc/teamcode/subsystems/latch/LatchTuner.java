@@ -16,7 +16,7 @@ public class LatchTuner extends LinearOpMode {
 
         waitForStart();
         while (opModeIsActive()) {
-            telemetry.addData("spool position", latchServo.getPos());
+            telemetry.addData("latch position", latchServo.getPos());
 
             latchServo.setPos(latchPos);
             telemetry.update();

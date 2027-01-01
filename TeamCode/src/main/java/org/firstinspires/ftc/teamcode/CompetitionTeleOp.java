@@ -85,8 +85,8 @@ public class CompetitionTeleOp extends Robot {
 
         //drive
         drive.setDefaultCommand(new DefaultDriveCommand(
+                () -> -gamepad1.left_stick_y,
                 () -> -gamepad1.left_stick_x,
-                () -> gamepad1.left_stick_y,
                 () -> gamepad1.right_stick_x,
                 () -> pinpoint.getHeading().getRadians(),
                 drive

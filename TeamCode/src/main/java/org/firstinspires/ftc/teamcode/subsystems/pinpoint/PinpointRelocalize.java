@@ -15,7 +15,7 @@ public class PinpointRelocalize extends CommandBase {
     }
     @Override
     public void initialize(){
-        pinpoint.setPose(new Pose2d(-64.5, -61.1,Rotation2d.fromDegrees(0)));
+        pinpoint.setPose(new Pose2d(-64.5, -63.45,Rotation2d.fromDegrees(0)));
     }
     @Override
     public boolean isFinished(){return true;}

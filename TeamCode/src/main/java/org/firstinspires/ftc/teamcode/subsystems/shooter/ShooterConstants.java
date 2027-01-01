@@ -7,7 +7,7 @@ public class ShooterConstants {
     public static int autoOffset = 0;
     public static double[] pollenDistances = new double[]{
             35,
-            45,
+            48,
             51,
             68,
             75

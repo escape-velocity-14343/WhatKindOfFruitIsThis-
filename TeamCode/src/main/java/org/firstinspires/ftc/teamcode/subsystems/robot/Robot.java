@@ -93,7 +93,7 @@ public abstract class Robot extends LinearOpMode {
         loopTimerCounter++;
         timer.reset();
 
-        /*Fate.log("Util/LoopMs", loopTime);
+        Fate.log("Util/LoopMs", loopTime);
         telemetry.addData("running average ms", ((double)System.currentTimeMillis() - initialTime) / ((double) loopTimerCounter));
 
         telemetry.addData("----PINPOINT----", "");
@@ -113,7 +113,7 @@ public abstract class Robot extends LinearOpMode {
         telemetry.addData("Shooter RPM", shooter.flywheel.getCurrentVelocity().into(RotationsPerMinute));
         telemetry.addData("Shooter Target RPM", shooter.flywheel.getCurrentTargetVelocity().into(RotationsPerMinute));
         telemetry.addData("turretangle", shooter.state.turretAngle.into(Degrees));
-        */
+
         telemetry.update();
     }
 
