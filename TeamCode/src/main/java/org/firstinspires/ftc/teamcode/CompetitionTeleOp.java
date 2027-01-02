@@ -35,7 +35,7 @@ import org.firstinspires.ftc.teamcode.subsystems.transfer.TransferOnCommand;
 
 
 @Config
-@TeleOp(name = "TeleOp")
+@TeleOp(name = "Ohh YEAH, KEBAB TIME")
 public class CompetitionTeleOp extends Robot {
     public static boolean readyToShoot = false;
     public static double autoshootYThresholdMultiplier = 1;
@@ -146,5 +146,8 @@ Nectar:
     48, 2549.09
     56, 2578.18
     62, 2600
+
+-64.5, -63.45
+43.8, 111.48
 
 */

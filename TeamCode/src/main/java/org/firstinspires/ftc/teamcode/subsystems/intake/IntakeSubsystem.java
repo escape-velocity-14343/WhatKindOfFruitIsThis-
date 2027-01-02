@@ -13,6 +13,8 @@ public class IntakeSubsystem extends SubsystemBase {
     public static double PIVOT_UP = 0.0;
     public static double PIVOT_DOWN = 0.0;
 
+    public static double intakeOnPower = 1.0;
+
     public enum PivotState {
         UP(PIVOT_UP),
         DOWN(PIVOT_DOWN);
@@ -48,7 +50,7 @@ public class IntakeSubsystem extends SubsystemBase {
     }
 
     public void on() {
-        setPower(0.7);
+        setPower(intakeOnPower);
     }
 
     public void max(){

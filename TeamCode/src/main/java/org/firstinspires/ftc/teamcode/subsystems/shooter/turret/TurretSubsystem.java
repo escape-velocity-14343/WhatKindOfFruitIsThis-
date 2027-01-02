@@ -29,6 +29,7 @@ public class TurretSubsystem {
         turretServo2 = (ServoImplEx) hardwareMap.get(Servo.class, "turret2");
 
         PwmControl.PwmRange pwmRange = new PwmControl.PwmRange(812, 2258);
+        //PwmControl.PwmRange pwmRange = new PwmControl.PwmRange(810, 2260);
         //PwmControl.PwmRange pwmRange = new PwmControl.PwmRange(500, 2500);
 
         turretServo1.setPwmRange(pwmRange);

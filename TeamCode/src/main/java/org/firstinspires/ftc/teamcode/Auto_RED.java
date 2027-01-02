@@ -20,6 +20,7 @@ import org.firstinspires.ftc.teamcode.subsystems.drive.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeMaxCommand;
 import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeOnCommand;
 import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.latch.LatchSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.pinpoint.PinpointSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.robot.StaticValues;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterConstants;
@@ -58,6 +59,7 @@ public class Auto_RED extends LinearOpMode {
         TransferSubsystem transfer = new TransferSubsystem(hardwareMap, rail::getIsPollen, telemetry);
         PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
         FlowerRampSubsystem spool = new FlowerRampSubsystem(hardwareMap);
+        LatchSubsystem latch = new LatchSubsystem(hardwareMap);
 
         shooter.setPollenSupplier(rail::getIsPollen);
         drive = new MecanumDriveSubsystem(hardwareMap, () -> pinpoint.getHeading().getRadians());
@@ -65,6 +67,7 @@ public class Auto_RED extends LinearOpMode {
         spool.raise();
         rail.pollen();
         transfer.pollen();
+        latch.openLatch();
         shooter.turret.setDegrees(0);
 
         //pinpoint.setPose(new Pose2d(-15, -64, Rotation2d.fromDegrees(90)));
@@ -99,23 +102,23 @@ public class Auto_RED extends LinearOpMode {
                         // garden
                         new GoToPointWithDefaultCommand(new Pose2d(-65, -44, Rotation2d.fromDegrees(-90)), toPoint, 3.0, 10.0),
                         new WaitCommand(500),
-                        new GoToPointWithDefaultCommand(new Pose2d(-65, -64, Rotation2d.fromDegrees(-90)), toPoint, 3.0, 10.0),
+                        new GoToPointWithDefaultCommand(new Pose2d(-65, -66, Rotation2d.fromDegrees(-90)), toPoint, 3.0, 10.0),
                         new WaitCommand(500),
 
                         // traversal 1
                         new GoToPointWithDefaultCommand(new Pose2d(-62, -55, Rotation2d.fromDegrees(-90)), toPoint, 3, 10),
                         //new InstantCommand(() -> toPoint.maxTranslationPower = 1.0),
-                        new GoToPointWithDefaultCommand(new Pose2d(-25, 60, Rotation2d.fromDegrees(-90)), toPoint, 1, 10),
+                        new GoToPointWithDefaultCommand(new Pose2d(-30, 50, Rotation2d.fromDegrees(-90)), toPoint, 1, 10),
                         new WaitCommand(2000),
                         new TransferOnCommand(transfer), new IntakeMaxCommand(intake),
                         new WaitCommand(1000),
                         new TransferOffCommand(transfer),
 
-                        // garden
-                        new GoToPointWithDefaultCommand(new Pose2d(-15, 40, Rotation2d.fromDegrees(90)), toPoint, 1, 10),
+                        // flower
+                        new GoToPointWithDefaultCommand(new Pose2d(-19, 45, Rotation2d.fromDegrees(90)), toPoint, 1, 10),
                         new LowerRampCommand(spool),
                         new WaitCommand(500),
-                        new GoToPointWithDefaultCommand(new Pose2d(-15, 57.4, Rotation2d.fromDegrees(90)), toPoint, 1, 10.0),
+                        new GoToPointWithDefaultCommand(new Pose2d(-19, 55, Rotation2d.fromDegrees(90)), toPoint, 1, 10.0),
                         new WaitCommand(500),
                         //new WaitCommand(3000),
                                 new TransferOnCommand(transfer), new IntakeMaxCommand(intake),
@@ -128,12 +131,10 @@ public class Auto_RED extends LinearOpMode {
 
                         //new GoToPointWithDefaultCommand(new Pose2d(-37, 56, Rotation2d.fromDegrees(-90)), toPoint),
 
-
-
-                        new GoToPointWithDefaultCommand(new Pose2d(-66, 48, Rotation2d.fromDegrees(90)), toPoint),
+                        new GoToPointWithDefaultCommand(new Pose2d(-42, 48, Rotation2d.fromDegrees(90)), toPoint),
                         new WaitCommand(500),
                         //new LowerRampCommand(spool),
-                        new GoToPointWithDefaultCommand(new Pose2d(-66, 64, Rotation2d.fromDegrees(90)), toPoint),
+                        new GoToPointWithDefaultCommand(new Pose2d(-42, 64, Rotation2d.fromDegrees(90)), toPoint),
                         new WaitCommand(1000),
                         //new WaitCommand(1000),
                         //new RaiseRampCommand(spool),
@@ -162,7 +163,7 @@ public class Auto_RED extends LinearOpMode {
                         new TransferOffCommand(transfer)
 
                 ).withTimeout(28000),
-                        new GoToPointWithDefaultCommand(new Pose2d(-61, 25, Rotation2d.fromDegrees(-90)), toPoint, 1.0, 5.0)
+                        new GoToPointWithDefaultCommand(new Pose2d(-58, 25, Rotation2d.fromDegrees(-90)), toPoint, 1.0, 5.0)
                 ));
 
         ElapsedTime loopTime = new ElapsedTime();
